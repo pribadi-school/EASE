@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth/guards";
+import { getDb } from "@/lib/db/client";
+import { dutyCounts, listSupervisors } from "@/lib/db/repos/supervisors";
+import { Button, Card, Chip, Input, Label, PageHeader, Select } from "@/components/ui";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { Flash } from "@/components/admin/flash";
+import { deleteSupervisorAction, saveSupervisorAction } from "./actions";
+
+export default async function SupervisorsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requireAdmin();
+  const sp = await searchParams;
+  const db = getDb();
+  const [list, duties] = await Promise.all([listSupervisors(db), dutyCounts(db)]);
+  const editing = sp.edit ? list.find((s) => s.id === Number(sp.edit)) : undefined;
+  const groups = [
+    { g: "F" as const, title: "Female supervisors · girls' rooms (Putri)" },
+    { g: "M" as const, title: "Male supervisors · boys' rooms (Putra)" },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        title="Supervisors"
+        subtitle={`${list.filter((s) => s.isActive).length} active. Female supervisors take Putri rooms, male supervisors take Putra rooms.`}
+        actions={
+          <Link href="/admin/supervisors?add=1">
+            <Button variant="primary">Add supervisor</Button>
+          </Link>
+        }
+      />
+      <Flash msg={sp.msg} err={sp.err} />
+      {(editing || sp.add) && (
+        <Card title={editing ? `Edit ${editing.name}` : "Add supervisor"} className="mb-5">
+          <form action={saveSupervisorAction} className="grid items-end gap-3 sm:grid-cols-[1fr_180px_auto]">
+            {editing && <input type="hidden" name="id" value={editing.id} />}
+            <div>
+              <Label htmlFor="name">Name</Label>
+              <Input id="name" name="name" defaultValue={editing?.name} required />
+            </div>
+            <div>
+              <Label htmlFor="gender">Gender</Label>
+              <Select id="gender" name="gender" defaultValue={editing?.gender ?? "F"}>
+                <option value="F">Female (F)</option>
+                <option value="M">Male (M)</option>
+              </Select>
+            </div>
+            <label className="flex h-10 items-center gap-2 text-sm">
+              <input type="checkbox" name="isActive" defaultChecked={editing?.isActive ?? true} className="size-4 accent-[var(--color-primary)]" />
+              Active
+            </label>
+            <div className="flex gap-2 sm:col-span-3">
+              <Button variant="primary">Save</Button>
+              <Link href="/admin/supervisors">
+                <Button type="button">Cancel</Button>
+              </Link>
+            </div>
+          </form>
+        </Card>
+      )}
+      <div className="grid gap-5 xl:grid-cols-2">
+        {groups.map(({ g, title }) => (
+          <Card key={g} title={title}>
+            <ul className="divide-y divide-line">
+              {list
+                .filter((s) => s.gender === g)
+                .map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-2 py-2">
+                    <div>
+                      <p className="text-sm font-medium">{s.name}</p>
+                      <p className="text-xs text-muted">
+                        {duties.get(s.id) ?? 0} dut{(duties.get(s.id) ?? 0) === 1 ? "y" : "ies"}
+                        {!s.isActive && " · inactive"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {!s.isActive && <Chip>Inactive</Chip>}
+                      <Link href={`/admin/supervisors?edit=${s.id}`}>
+                        <Button size="sm" variant="ghost">
+                          Edit
+                        </Button>
+                      </Link>
+                      <form action={deleteSupervisorAction}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?`}>
+                          Delete
+                        </ConfirmButton>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}

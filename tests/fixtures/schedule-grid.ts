@@ -1,0 +1,21 @@
+/** The real "Schedule" tab of the Data sheet, as read on 2026-12-01. */
+export const realScheduleGrid: string[][] = [
+  ["Day/Date", "Time", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"],
+  ["Monday, 7 December", "08.00 - 10.00", "", "", "", "English", "English", "English"],
+  ["", "08.00 - 09.30", "English", "English", "English"],
+  ["", "10.30 - 12.00", "Religion", "Religion", "Religion", "Religion", "Religion", "Religion"],
+  ["Tuesday, 8 December", "08.00 - 10.00", "", "", "", "Mathematic", "Mathematic", "Mathematic"],
+  ["", "08.00 - 09.30", "Mathematic", "Mathematic", "Mathematic"],
+  ["", "10.30 - 12.00", "Bahasa Indonesia", "Bahasa Indonesia", "Bahasa Indonesia", "Bahasa Indonesia", "Bahasa Indonesia", "Bahasa Indonesia"],
+  ["Wednesday, 9 December", "08.00 - 10.00", "", "", "", "Biology", "Biology", "Biology"],
+  ["", "08.00 - 09.30", "Science", "Science", "Biology"],
+  ["", "10.30 - 12.00", "", "Global Perspective", "Business Studies", "IPS", "IPS", "IPS"],
+  ["Thursday, 10 December", "08.00 - 10.00", "", "", "", "Physics", "Physics", "Physics"],
+  ["", "08.00 - 09.30", "Pendidikan Pancasila", "Pendidikan Pancasila", "Physics"],
+  ["", "10.30 - 12.00", "", "", "", "Arabic/Turkish", "Arabic/Turkish", "Arabic/Turkish"],
+  ["", "10.30 - 12.30", "Arabic", "Arabic", "Arabic"],
+  ["Friday, 11 December", "08.00 - 10.00", "", "", "", "Chemistry", "Chemistry", "Chemistry"],
+  ["", "08.00 - 09.30", "", "", "Chemistry"],
+  ["", "10.30 - 12.00", "", "", "", "Pendidikan Pancasila", "Pendidikan Pancasila", "Pendidikan Pancasila"],
+  ["", "10.00 - 12.00", "", "", "Pendidikan Pancasila"],
+];
