@@ -30,7 +30,7 @@ export default async function SupervisorExamInfo({ searchParams }: { searchParam
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
         <h1 className="text-2xl font-extrabold text-navy">Exam information</h1>
-        <p className="text-sm text-muted">{date ? `For your rooms on ${dayLabel(date)}. Please keep the exam password code to yourself.` : "You have no exam rooms, so there is no exam information to show. Corridor duty needs none."}</p>
+        <p className="text-sm text-muted">{date ? `For your rooms on ${dayLabel(date)}. Please keep exam password codes to yourself.` : "You have no exam rooms, so there is no exam information to show. Corridor duty needs none."}</p>
       </div>
       {dutyDates.length > 1 && (
         <div className="flex gap-1 overflow-x-auto">
@@ -56,7 +56,7 @@ export default async function SupervisorExamInfo({ searchParams }: { searchParam
                 return (
                   <div key={sub.subject} className="rounded-xl bg-canvas p-3">
                     <p className="text-base font-bold">{sub.subject}</p>
-                    <ul className="mt-1 mb-2 space-y-0.5 text-sm">
+                    <ul className="mt-1 mb-3 space-y-0.5 text-sm">
                       {sub.slots.map((s) => (
                         <li key={`${s.grades.join("-")}-${s.end}`} className="flex flex-wrap items-center gap-x-2">
                           <span className="font-semibold">Grade {s.grades.join(", ")}</span>
@@ -67,30 +67,11 @@ export default async function SupervisorExamInfo({ searchParams }: { searchParam
                       ))}
                     </ul>
 
-                    <div className="mb-3 rounded-xl border border-primary/30 bg-primary-tint p-3">
-                      <p className="text-xs font-semibold text-[#14527f]">Exam password code</p>
-                      {r?.examCode ? (
-                        <p className="mt-0.5 font-mono text-2xl font-bold tracking-wider text-ink select-all">{r.examCode}</p>
-                      ) : (
-                        <p className="mt-0.5 text-sm text-muted">No code has been added for this subject yet. Ask the exam officer.</p>
-                      )}
-                    </div>
-
-                    {r?.durationMinutes && <p className="mb-2 text-sm text-muted">Exam duration: {r.durationMinutes} minutes</p>}
-
-                    <p className="text-xs font-bold text-muted uppercase">Rules</p>
-                    {r?.rules ? <p className="mb-2 text-sm whitespace-pre-line">{r.rules}</p> : <p className="mb-2 text-sm text-muted">No rules added for this subject yet.</p>}
-
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <div className="rounded-lg bg-success-tint p-2.5">
-                        <p className="text-xs font-bold text-[#1b5e20] uppercase">Allowed</p>
-                        <p className="mt-0.5 text-sm whitespace-pre-line">{r?.allowedMaterials || "—"}</p>
-                      </div>
-                      <div className="rounded-lg bg-accent-tint p-2.5">
-                        <p className="text-xs font-bold text-[#8e1b1b] uppercase">Prohibited</p>
-                        <p className="mt-0.5 text-sm whitespace-pre-line">{r?.prohibitedMaterials || "—"}</p>
-                      </div>
-                    </div>
+                    {r?.info ? (
+                      <div className="rounded-xl border border-primary/25 bg-surface p-3 text-sm leading-relaxed break-words whitespace-pre-line text-ink">{r.info}</div>
+                    ) : (
+                      <p className="text-sm text-muted">No information has been added for this subject yet. Ask the exam officer.</p>
+                    )}
                   </div>
                 );
               })}

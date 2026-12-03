@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { resetDb, testDb } from "../helpers/db";
 import * as s from "@/lib/db/schema";
-import { examInfoForSubjects, listSubjectInfo, saveExamInfo } from "@/lib/db/repos/rules";
+import { examInfoForSubjects, listSubjectInfo, saveExamInfo, saveExamText } from "@/lib/db/repos/rules";
 
 describe("exam information per subject", () => {
   let ids: Record<string, number>;
@@ -57,5 +57,20 @@ describe("exam information per subject", () => {
   test("a subject without information still appears, with empty fields", async () => {
     const got = await examInfoForSubjects(testDb(), ["English"]);
     expect(got).toEqual([expect.objectContaining({ subject: "English", rules: null, examCode: null, prohibitedMaterials: null })]);
+  });
+
+  test("information is one text per subject; what was typed in the old separate boxes is kept in it", async () => {
+    await saveExamInfo(testDb(), { ...biology, subjectId: ids.Biology });
+    const [old] = await examInfoForSubjects(testDb(), ["Biology"]);
+    expect(old.info).toBe(
+      "Start together.\nNo talking.\n\nAllowed: School Chromebook, pen\n\nProhibited: Phones, smart watches, notes\n\nExam password code: BIO-7731\n\nDuration: 120 minutes",
+    );
+
+    await saveExamText(testDb(), ids.Biology, "  Exam password code: BIO-9000\nBring a pen.  ");
+    const [now] = await examInfoForSubjects(testDb(), ["Biology"]);
+    expect(now).toMatchObject({ info: "Exam password code: BIO-9000\nBring a pen.", examCode: null, prohibitedMaterials: null, durationMinutes: null });
+    // another subject's invigilators still only get their own subject
+    expect((await examInfoForSubjects(testDb(), ["Chemistry"])).map((x) => x.info)).toEqual([""]);
+    expect((await listSubjectInfo(testDb())).find((x) => x.subject === "English")?.info).toBe("");
   });
 });

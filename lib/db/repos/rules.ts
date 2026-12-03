@@ -1,6 +1,7 @@
 import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../client";
 import { examRules, pointers, subjects } from "../schema";
+import { examInfoText } from "@/lib/domain/pointers";
 
 export interface SubjectInfo {
   subjectId: number;
@@ -13,6 +14,8 @@ export interface SubjectInfo {
   examCode: string | null;
   durationMinutes: number | null;
   driveUrl: string | null;
+  /** The exam information as one text (what the admin types; older separate boxes joined in). */
+  info: string;
 }
 
 const infoColumns = {
@@ -29,12 +32,13 @@ const infoColumns = {
 
 /** Every subject with its exam information and pointer link (admin and the student pointers list). */
 export async function listSubjectInfo(db: Db): Promise<SubjectInfo[]> {
-  return db
+  const rows = await db
     .select(infoColumns)
     .from(subjects)
     .leftJoin(examRules, eq(examRules.subjectId, subjects.id))
     .leftJoin(pointers, eq(pointers.subjectId, subjects.id))
     .orderBy(asc(subjects.name));
+  return rows.map((r) => ({ ...r, info: examInfoText(r) }));
 }
 
 /**
@@ -43,13 +47,23 @@ export async function listSubjectInfo(db: Db): Promise<SubjectInfo[]> {
  */
 export async function examInfoForSubjects(db: Db, subjectNames: string[]): Promise<SubjectInfo[]> {
   if (!subjectNames.length) return [];
-  return db
+  const rows = await db
     .select(infoColumns)
     .from(subjects)
     .leftJoin(examRules, eq(examRules.subjectId, subjects.id))
     .leftJoin(pointers, eq(pointers.subjectId, subjects.id))
     .where(inArray(subjects.name, subjectNames))
     .orderBy(asc(subjects.name));
+  return rows.map((r) => ({ ...r, info: examInfoText(r) }));
+}
+
+/**
+ * Saves a subject's exam information as one text (rules, codes, reminders: whatever the
+ * admin pastes). The older separate boxes are emptied, their content now lives in the text.
+ */
+export async function saveExamText(db: Db, subjectId: number, text: string) {
+  const values = { rules: text.trim().slice(0, 10000), allowedMaterials: "", prohibitedMaterials: null, examCode: null, durationMinutes: null };
+  await db.insert(examRules).values({ subjectId, ...values }).onDuplicateKeyUpdate({ set: values });
 }
 
 const blankToNull = (v: string, max: number) => v.trim().slice(0, max) || null;

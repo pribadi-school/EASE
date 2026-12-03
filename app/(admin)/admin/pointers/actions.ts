@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { listSubjectInfo, savePointers } from "@/lib/db/repos/rules";
+import { saveSubject } from "@/lib/db/repos/subjects";
+import { ARABIC } from "@/lib/domain/pointers";
+import { subjectLevel } from "@/lib/domain/subjects";
 import { logAudit } from "@/lib/audit";
 import { backWith } from "@/lib/admin/flash";
 
@@ -15,6 +18,14 @@ export async function savePointersAction(fd: FormData) {
     .filter(([k]) => k.startsWith("url_"))
     .map(([k, v]) => ({ subjectId: Number(k.slice(4)), url: String(v) }))
     .filter((e) => Number.isInteger(e.subjectId));
+  // SMA Arabic/Turkish uses the Arabic subject's link for Arabic. Without an SMP Arabic subject the page
+  // offers a separate box; the Arabic subject is created to hold that link.
+  const newArabic = String(fd.get("new_arabic") ?? "").trim();
+  if (newArabic) {
+    const created = await saveSubject(db, { name: ARABIC, level: subjectLevel(ARABIC) });
+    const id = created.ok ? created.id : (await listSubjectInfo(db)).find((s) => s.subject === ARABIC)?.subjectId;
+    if (id) entries.push({ subjectId: id, url: newArabic });
+  }
   const res = await savePointers(db, entries);
   if (!res.ok) {
     const names = (await listSubjectInfo(db)).filter((s) => res.bad.includes(s.subjectId)).map((s) => s.subject);
