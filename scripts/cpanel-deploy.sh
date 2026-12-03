@@ -49,6 +49,10 @@ main() {
   npm run db:migrate
 
   echo "• Building the site (several minutes)…"
+  # The compiler (SWC) otherwise starts a thread per CPU core of the server, which
+  # shared hosting refuses ("Resource temporarily unavailable" / SIGABRT).
+  local threads="${EASE_BUILD_THREADS:-2}"
+  RAYON_NUM_THREADS="$threads" TOKIO_WORKER_THREADS="$threads" UV_THREADPOOL_SIZE="$threads" \
   EASE_FAST_BUILD=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=${EASE_BUILD_MEMORY_MB:-1536}" npm run build
 
   echo "• Restarting…"

@@ -112,6 +112,7 @@ New database changes are applied automatically; data is kept.
 | `✗ Missing .env.local` / `needs DATABASE_URL and AUTH_SECRET` | Step 4. |
 | `Access denied for user` during "Updating the database tables" | Wrong user, password or database name in `DATABASE_URL`, or step 1.3 (privileges) was skipped. |
 | The build stops with `Killed` or `JavaScript heap out of memory` | The hosting memory limit is too low. Try `EASE_BUILD_MEMORY_MB=1024 bash ~/repositories/EASE/scripts/cpanel-deploy.sh`; if it still fails, ask the provider for more memory (at least 2 GB) for the account. |
+| The build stops with `ThreadPoolBuildError` / `Resource temporarily unavailable` / `SIGABRT` | The account's process limit was hit. The script already builds with 2 threads; try 1: `EASE_BUILD_THREADS=1 bash ~/repositories/EASE/scripts/cpanel-deploy.sh`. Stopping other Node.js apps of the account (Setup Node.js App → *Stop*) during the build also helps. |
 | Site shows "Incomplete response" / 503 / a Passenger error page | Read `~/repositories/EASE/stderr.log`: `tail -50 ~/repositories/EASE/stderr.log`. Then cPanel → Setup Node.js App → **Restart**. |
 | The site's pages show "Something went wrong" | Usually the database: check `DATABASE_URL`, then the same `stderr.log`. |
 | Students get Google "Access blocked" | README, section 4, step 4 (Trusted app). Also add `https://YOUR-SITE/api/auth/callback/google` as a redirect URI on the Google client. |
