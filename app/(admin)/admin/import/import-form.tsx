@@ -14,7 +14,7 @@ const KINDS = [
     hint: "The “Download users” CSV from admin.google.com as it is, or a sheet with name and email (one tab per class, named like 7A, or a class column). Emails are matched to students by name, inside the class when the file says it. Only emails change. The file holds student data: delete it after the import.",
   },
   { id: "rooms-csv", label: "Rooms (.xlsx or .csv: number, capacity, homeroom, gender)", accept: ".xlsx,.csv", hint: "One sheet with the columns number, capacity, homeroom and gender (PUTRI or PUTRA)." },
-  { id: "supervisors", label: "Supervisors (.xlsx or .csv: Nama Pengawas, Gender)", accept: ".xlsx,.csv", hint: "Gender is F or M." },
+  { id: "supervisors", label: "Invigilators (.xlsx or .csv: Invigilator name, Gender)", accept: ".xlsx,.csv", hint: "Gender is F or M." },
   { id: "schedule", label: "Exam schedule (.xlsx or .csv)", accept: ".xlsx,.csv", hint: "The original “Schedule” layout (Grade 7 … Grade 12 columns, one row per time block), or a clean sheet: date, session, grade, subject, start, end. Replaces the whole timetable; exam days that are no longer used are removed." },
 ] as const;
 

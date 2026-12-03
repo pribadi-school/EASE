@@ -55,11 +55,11 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
     <>
       <PageHeader
         title="Duty roster"
-        subtitle={`${filledTotal} of ${totalNeeded} room-sessions have a supervisor. Rooms with no exam that session don't need one.`}
+        subtitle={`${filledTotal} of ${totalNeeded} room-sessions have an invigilator. Rooms with no exam that session don't need one.`}
         actions={
           <form action={autoAssignAction}>
             <input type="hidden" name="day" value={date ?? ""} />
-            <ConfirmButton variant="primary" message="Fill every empty room-session with the least-loaded free supervisor? Existing choices are kept.">
+            <ConfirmButton variant="primary" message="Fill every empty room-session with the least-loaded free invigilator? Existing choices are kept.">
               Auto-assign empty cells
             </ConfirmButton>
           </form>
@@ -119,7 +119,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
         </Card>
 
         <div className="space-y-4">
-          <Card title="Duties per supervisor">
+          <Card title="Duties per invigilator">
             <p className="mb-3 text-xs text-muted">Counts for the whole week. Balanced separately for each group.</p>
             <p className="mb-1.5 text-xs font-bold text-[#8e1b1b]">Female · Putri rooms (spread {load.spread.F})</p>
             {loadList("F")}

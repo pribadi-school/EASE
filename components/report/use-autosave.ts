@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { payloadOf, pickRestoreSource, type LocalBackup } from "@/lib/domain/report";
 import type { DraftPayload } from "@/lib/domain/types";
 import type { ReportDto } from "@/lib/db/repos/reports";
-import { saveDraftAction } from "@/app/(supervisor)/supervisor/report/[sessionId]/[roomId]/actions";
+import { saveDraftAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 export type SaveStatus = { kind: "idle" | "saving" | "saved" | "offline" | "conflict" | "restored"; at?: string };
 

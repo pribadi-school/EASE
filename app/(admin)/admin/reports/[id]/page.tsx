@@ -25,7 +25,7 @@ export default async function ReportView({ params, searchParams }: { params: Pro
   if (!r) notFound();
   const [audit, sups] = await Promise.all([auditFor(db, "exam_report", id), listSupervisors(db)]);
   const supName = new Map(sups.map((x) => [x.id, x.name]));
-  const who = (role: string, actorId: number | null) => (role === "supervisor" && actorId ? (supName.get(actorId) ?? "supervisor") : role === "admin" ? "Exam officer" : role);
+  const who = (role: string, actorId: number | null) => (role === "supervisor" && actorId ? (supName.get(actorId) ?? "invigilator") : role === "admin" ? "Exam officer" : role);
   const students = r.participants.flatMap((g) => g.students);
   const absent = students.filter((s) => r.attendance[s.nis]?.status === "absent");
   const present = students.filter((s) => r.attendance[s.nis]?.status === "present").length;
@@ -49,7 +49,7 @@ export default async function ReportView({ params, searchParams }: { params: Pro
             {r.status === "submitted" && (
               <form action={unlockReportAction}>
                 <input type="hidden" name="id" value={r.id} />
-                <ConfirmButton variant="danger" message="Unlock this report so the supervisor can change it? They will need to submit it again.">
+                <ConfirmButton variant="danger" message="Unlock this report so the invigilator can change it? They will need to submit it again.">
                   Unlock
                 </ConfirmButton>
               </form>
@@ -133,7 +133,7 @@ export default async function ReportView({ params, searchParams }: { params: Pro
           <Card title="Signature">
             {r.signatureFileId ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/files/${r.signatureFileId}`} alt="Supervisor signature" className="h-24 w-full rounded-lg border border-line object-contain" />
+              <img src={`/api/files/${r.signatureFileId}`} alt="Invigilator signature" className="h-24 w-full rounded-lg border border-line object-contain" />
             ) : (
               <p className="text-sm text-muted">Not signed yet.</p>
             )}

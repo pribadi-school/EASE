@@ -165,7 +165,7 @@ async function assertOnDuty(db: Db, sessionId: number, roomId: number, superviso
 
 async function assertOwner(db: Db, reportId: number, supervisorId: number) {
   const [r] = await db.select({ sessionId: examReports.sessionId, roomId: examReports.roomId, supervisorId: examReports.supervisorId }).from(examReports).where(eq(examReports.id, reportId));
-  if (!r || r.supervisorId !== supervisorId) throw new ForbiddenError("This report belongs to another supervisor.");
+  if (!r || r.supervisorId !== supervisorId) throw new ForbiddenError("This report belongs to another invigilator.");
   await assertOnDuty(db, r.sessionId, r.roomId, supervisorId);
 }
 

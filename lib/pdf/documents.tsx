@@ -139,7 +139,7 @@ function Letterhead({ d, title }: { d: ReportPdfData; title: string }) {
       </View>
       <Text style={s.title}>{title}</Text>
       <Text style={s.sub}>{d.periodLine}</Text>
-      {d.isDraft && <Text style={s.draft}>DRAF — BELUM DISERAHKAN OLEH PENGAWAS</Text>}
+      {d.isDraft && <Text style={s.draft}>DRAF — BELUM DISERAHKAN OLEH INVIGILATOR</Text>}
     </>
   );
 }
@@ -171,7 +171,7 @@ function Signatures({ d }: { d: ReportPdfData }) {
         <Text>
           {d.city}, {formatTanggalPendek(d.date)}
         </Text>
-        <Text>Pengawas</Text>
+        <Text>Invigilator</Text>
         <View style={s.signSpace}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           {d.signature && <Image src={d.signature} style={s.signImg} />}
@@ -236,7 +236,7 @@ export function BeritaAcaraPage({ d }: { d: ReportPdfData }) {
             keyWidth={104}
             rows={[
               ["Waktu Pelaksanaan", d.start && d.end ? timeRangeID(d.start, d.end) : "—"],
-              ["Pengawas", d.supervisorName],
+              ["Invigilator", d.supervisorName],
             ]}
           />
         </View>
@@ -271,7 +271,7 @@ export function BeritaAcaraPage({ d }: { d: ReportPdfData }) {
         ))}
       </View>
 
-      <Text style={s.h}>D. Catatan Pengawas</Text>
+      <Text style={s.h}>D. Catatan Invigilator</Text>
       <View style={s.notes}>
         <Text>{d.notes || "—"}</Text>
       </View>
@@ -300,7 +300,7 @@ export function LembarKehadiranPage({ d }: { d: ReportPdfData }) {
           <KV
             rows={[
               ["Ruang", room(d)],
-              ["Pengawas", d.supervisorName],
+              ["Invigilator", d.supervisorName],
             ]}
           />
         </View>

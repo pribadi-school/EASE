@@ -39,9 +39,9 @@ export default async function AdminDashboard() {
       <PageHeader title="Dashboard" subtitle={`${isToday ? "Today" : "Next exam day"} · ${dayLabel(date)}`} />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Reports submitted" value={`${stats.submitted} / ${stats.needed}`} hint={`${stats.draft} in progress`} tone="green" />
-        <StatCard label="Not started" value={stats.notStarted} hint={stats.unassigned ? `${stats.unassigned} without a supervisor` : "All rooms have a supervisor"} tone={stats.unassigned ? "red" : "amber"} />
+        <StatCard label="Not started" value={stats.notStarted} hint={stats.unassigned ? `${stats.unassigned} without an invigilator` : "All rooms have an invigilator"} tone={stats.unassigned ? "red" : "amber"} />
         <StatCard label="Attendance" value={stats.attendancePct === null ? "—" : `${stats.attendancePct}%`} hint={stats.present + stats.absent ? `${stats.absent} absent in submitted reports` : "From submitted reports"} tone="blue" />
-        <StatCard label="Supervisors on duty" value={stats.supervisorsOnDuty} hint={`${d.supervisors.filter((s) => s.isActive).length} active in total`} tone="blue" />
+        <StatCard label="Invigilators on duty" value={stats.supervisorsOnDuty} hint={`${d.supervisors.filter((s) => s.isActive).length} active in total`} tone="blue" />
       </div>
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
         <Card title="Submissions" action={<Link href={`/admin/submissions?day=${date}`} className="text-sm font-semibold text-primary">Open full view →</Link>}>

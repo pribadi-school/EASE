@@ -39,7 +39,7 @@ export async function submitReportAction(reportId: number) {
   const res = await submitReport(getDb(), reportId, u.supervisorId);
   if (res.ok) {
     await logAudit({ actorRole: "supervisor", actorId: u.supervisorId, action: "report.submit", entity: "exam_report", entityId: reportId });
-    revalidatePath("/supervisor");
+    revalidatePath("/invigilator");
     revalidatePath("/admin", "layout");
   }
   return res;

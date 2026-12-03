@@ -23,5 +23,5 @@ export async function loginAdmin(_: LoginState, fd: FormData): Promise<LoginStat
 export async function loginSupervisor(_: LoginState, fd: FormData): Promise<LoginState> {
   const supervisorId = String(fd.get("supervisorId") ?? "");
   if (!supervisorId) return { error: "Choose your name first." };
-  return attempt("supervisor", { supervisorId }, "/supervisor", "Couldn't sign you in. Choose your name again.");
+  return attempt("supervisor", { supervisorId }, "/invigilator", "Couldn't sign you in. Choose your name again.");
 }

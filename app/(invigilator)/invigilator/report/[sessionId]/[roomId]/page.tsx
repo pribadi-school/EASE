@@ -12,7 +12,7 @@ export default async function ReportPage({ params }: { params: Promise<{ session
   try {
     report = await getOrCreateDraft(getDb(), Number(p.sessionId), Number(p.roomId), u.supervisorId);
   } catch (e) {
-    if (e instanceof ForbiddenError) redirect("/supervisor");
+    if (e instanceof ForbiddenError) redirect("/invigilator");
     throw e;
   }
   return <ReportForm initial={report} supervisorName={u.name} />;

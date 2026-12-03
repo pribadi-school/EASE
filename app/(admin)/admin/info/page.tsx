@@ -16,7 +16,7 @@ export default async function ExamInfoPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="Exam information"
-        subtitle={`${withInfo} of ${list.length} subjects have rules or tools filled in; ${withCode} have an exam code. Supervisors see this for the subjects in their own rooms. The exam code is never shown to students.`}
+        subtitle={`${withInfo} of ${list.length} subjects have rules or tools filled in; ${withCode} have an exam code. Invigilators see this for the subjects in their own rooms. The exam code is never shown to students.`}
       />
       {sp.at && <ScrollTo id={sp.at} />}
       <div className="grid gap-4 xl:grid-cols-2">
@@ -52,7 +52,7 @@ export default async function ExamInfoPage({ searchParams }: { searchParams: Pro
                 <div>
                   <Label htmlFor={`code-${s.subjectId}`}>Exam password code</Label>
                   <Input id={`code-${s.subjectId}`} name="examCode" defaultValue={s.examCode ?? ""} autoComplete="off" spellCheck={false} className="font-mono" />
-                  <p className="mt-1 text-xs text-muted">Shown only to the supervisors of rooms sitting this subject.</p>
+                  <p className="mt-1 text-xs text-muted">Shown only to the invigilators of rooms sitting this subject.</p>
                 </div>
                 <div>
                   <Label htmlFor={`dur-${s.subjectId}`}>Duration (minutes)</Label>

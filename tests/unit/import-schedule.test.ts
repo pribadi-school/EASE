@@ -50,6 +50,14 @@ describe("parseSupervisors", () => {
     expect(res.data).toEqual([{ name: "A", gender: "F" }]);
     expect(res.errors.map((e) => e.code)).toEqual(["BAD_GENDER"]);
   });
+  test("reads the new 'Invigilator name' heading too", () => {
+    const res = parseSupervisors([
+      ["Invigilator name", "Gender"],
+      ["C", "M"],
+    ]);
+    expect(res.errors).toEqual([]);
+    expect(res.data).toEqual([{ name: "C", gender: "M" }]);
+  });
 });
 
 describe("parseCleanCsv", () => {

@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: fastBuild },
   typescript: { ignoreBuildErrors: fastBuild },
   poweredByHeader: false,
+  // "Supervisor" became "invigilator": old links and bookmarks still arrive.
+  async redirects() {
+    return [
+      { source: "/supervisor", destination: "/invigilator", permanent: false },
+      { source: "/supervisor/:path*", destination: "/invigilator/:path*", permanent: false },
+      { source: "/admin/supervisors", destination: "/admin/invigilators", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

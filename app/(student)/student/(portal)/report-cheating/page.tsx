@@ -15,7 +15,7 @@ export default async function ReportCheatingPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold">Report cheating</h1>
-        <p className="text-sm text-muted">Your report goes only to the exam officer. Other students and supervisors won&apos;t see that it came from you.</p>
+        <p className="text-sm text-muted">Your report goes only to the exam officer. Other students and invigilators won&apos;t see that it came from you.</p>
       </div>
       <CheatingForm
         dates={dates}

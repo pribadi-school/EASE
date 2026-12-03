@@ -42,7 +42,7 @@ export default async function AbsencesPage({ searchParams }: { searchParams: Pro
       <AutoRefresh />
       <PageHeader
         title="Absences"
-        subtitle="Students who did not join, for each session and each day. It updates as supervisors mark attendance, including reports still in progress."
+        subtitle="Students who did not join, for each session and each day. It updates as invigilators mark attendance, including reports still in progress."
         actions={
           <a href={CSV_URL} download>
             <Button>Download CSV</Button>

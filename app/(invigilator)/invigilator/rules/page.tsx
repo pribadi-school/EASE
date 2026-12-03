@@ -5,5 +5,5 @@ import { requireSupervisor } from "@/lib/auth/guards";
 export default async function OldRulesPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   await requireSupervisor();
   const { day } = await searchParams;
-  redirect(day ? `/supervisor/info?day=${encodeURIComponent(day)}` : "/supervisor/info");
+  redirect(day ? `/invigilator/info?day=${encodeURIComponent(day)}` : "/invigilator/info");
 }

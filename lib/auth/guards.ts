@@ -5,7 +5,7 @@ import type { AppUser } from "./providers";
 import { STAFF_LOGIN, STUDENT_LOGIN } from "./paths";
 
 export function homeFor(role: AppUser["role"]): string {
-  return role === "admin" ? "/admin" : role === "supervisor" ? "/supervisor" : "/student";
+  return role === "admin" ? "/admin" : role === "supervisor" ? "/invigilator" : "/student";
 }
 
 export async function currentUser(): Promise<AppUser | null> {

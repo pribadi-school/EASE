@@ -16,18 +16,18 @@ export async function saveSupervisorAction(fd: FormData) {
     gender: str(fd, "gender") === "M" ? "M" : "F",
     isActive: fd.get("isActive") === "on",
   });
-  if (!res.ok) backWith(id ? `/admin/supervisors?edit=${id}` : "/admin/supervisors?add=1", "err", res.reason === "NAME_TAKEN" ? "That name is already on the list." : "Enter a name.");
+  if (!res.ok) backWith(id ? `/admin/invigilators?edit=${id}` : "/admin/invigilators?add=1", "err", res.reason === "NAME_TAKEN" ? "That name is already on the list." : "Enter a name.");
   await logAudit({ actorRole: "admin", actorId: null, action: id ? "supervisor.update" : "supervisor.create", entity: "supervisor", entityId: res.id });
-  revalidatePath("/admin/supervisors");
-  backWith("/admin/supervisors", "msg", "Supervisor saved");
+  revalidatePath("/admin/invigilators");
+  backWith("/admin/invigilators", "msg", "Invigilator saved");
 }
 
 export async function deleteSupervisorAction(fd: FormData) {
   await requireAdmin();
   const id = num(fd, "id");
   const res = await deleteSupervisor(getDb(), id);
-  if (!res.ok) backWith("/admin/supervisors", "err", "This supervisor has duties or reports. Untick “Active” instead so they no longer appear at sign-in.");
+  if (!res.ok) backWith("/admin/invigilators", "err", "This invigilator has duties or reports. Untick “Active” instead so they no longer appear at sign-in.");
   await logAudit({ actorRole: "admin", actorId: null, action: "supervisor.delete", entity: "supervisor", entityId: id });
-  revalidatePath("/admin/supervisors");
-  backWith("/admin/supervisors", "msg", "Supervisor deleted");
+  revalidatePath("/admin/invigilators");
+  backWith("/admin/invigilators", "msg", "Invigilator deleted");
 }

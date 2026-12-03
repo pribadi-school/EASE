@@ -14,7 +14,7 @@ const NAV: { href: string; label: string; icon: string }[] = [
   { href: "/admin/timetable", label: "Timetable", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
   { href: "/admin/participants", label: "Participants", icon: "M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 4a3 3 0 110 6 3 3 0 010-6M21 20v-2a4 4 0 00-3-3.9" },
   { href: "/admin/rooms", label: "Rooms", icon: "M3 21h18M5 21V5h14v16M9 9h2M13 9h2M9 13h2M13 13h2" },
-  { href: "/admin/supervisors", label: "Supervisors", icon: "M12 12a4 4 0 100-8 4 4 0 000 8M6 21v-1a6 6 0 0112 0v1" },
+  { href: "/admin/invigilators", label: "Invigilators", icon: "M12 12a4 4 0 100-8 4 4 0 000 8M6 21v-1a6 6 0 0112 0v1" },
   { href: "/admin/subjects", label: "Subjects", icon: "M4 19V5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h12" },
   { href: "/admin/info", label: "Exam information", icon: "M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01" },
   { href: "/admin/pointers", label: "Pointers", icon: "M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" },

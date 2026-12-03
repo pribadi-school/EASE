@@ -21,7 +21,7 @@ export function RosterCell(props: { sessionId: number; roomId: number; current: 
   return (
     <div>
       <select
-        aria-label="Supervisor"
+        aria-label="Invigilator"
         value={value}
         disabled={pending || props.locked}
         onChange={(e) => {

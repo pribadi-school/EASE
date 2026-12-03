@@ -15,7 +15,7 @@ const FILENAMES: Record<UploadKind, string> = {
   "students-csv": "EASE_template_students_list.xlsx",
   "student-emails": "EASE_template_student_emails.xlsx",
   "rooms-csv": "EASE_template_rooms.xlsx",
-  supervisors: "EASE_template_supervisors.xlsx",
+  supervisors: "EASE_template_invigilators.xlsx",
   schedule: "EASE_template_schedule.xlsx",
 };
 
@@ -229,13 +229,13 @@ function roomsList(): ExcelJS.Workbook {
     "Exam rooms (one sheet)",
     [
       "Use the Rooms tab: one row per exam room.",
-      "Girls' rooms are PUTRI and boys' rooms are PUTRA. Female supervisors are only placed in PUTRI rooms and male supervisors in PUTRA rooms.",
+      "Girls' rooms are PUTRI and boys' rooms are PUTRA. Female invigilators are only placed in PUTRI rooms and male invigilators in PUTRA rooms.",
       "Upload it under Admin → Import → Rooms.",
     ],
     [
       ["number", "Room number (1, 2, 3 …)."],
       ["capacity", "How many students the room holds."],
-      ["homeroom", "The homeroom class that normally uses it, for example 7A. Supervisors see it as “Room 1 – 7A”."],
+      ["homeroom", "The homeroom class that normally uses it, for example 7A. Invigilators see it as “Room 1 – 7A”."],
       ["gender", "PUTRI or PUTRA."],
     ],
   );
@@ -244,23 +244,23 @@ function roomsList(): ExcelJS.Workbook {
 
 function supervisorsList(): ExcelJS.Workbook {
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Supervisors");
+  const ws = wb.addWorksheet("Invigilators");
   widths(ws, [34, 10]);
-  styleHeader(ws.addRow(["Nama Pengawas", "Gender"]));
+  styleHeader(ws.addRow(["Invigilator name", "Gender"]));
   ws.addRow(["Example Teacher One", "F"]);
   ws.addRow(["Example Teacher Two", "M"]);
   dropdown(ws, "B", ["F", "M"], "Gender");
   ws.views = [{ state: "frozen", ySplit: 1 }];
   readMe(
     wb,
-    "Supervisors (one sheet)",
+    "Invigilators (one sheet)",
     [
-      "Use the Supervisors tab: one row per teacher who can supervise.",
+      "Use the Invigilators tab: one row per teacher who can invigilate.",
       "Gender decides which rooms they can be given: F for girls' rooms (PUTRI), M for boys' rooms (PUTRA).",
-      "Upload it under Admin → Import → Supervisors.",
+      "Upload it under Admin → Import → Invigilators.",
     ],
     [
-      ["Nama Pengawas", "The supervisor's full name, as it should appear in the name list at sign-in."],
+      ["Invigilator name", "The invigilator's full name, as it should appear in the name list at sign-in. (The older heading “Nama Pengawas” also works.)"],
       ["Gender", "F or M."],
     ],
   );

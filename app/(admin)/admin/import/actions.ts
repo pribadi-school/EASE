@@ -116,7 +116,7 @@ export async function runImport(_: ImportState, fd: FormData): Promise<ImportSta
     summary.push(`${parsed.rooms.length} rooms`);
     sample = { head: ["Room", "Capacity", "Homeroom", "Gender"], rows: parsed.rooms.map((r) => [String(r.number), String(r.capacity), r.homeroomClass, r.gender]) };
   } else if (parsed.kind === "supervisors") {
-    summary.push(`${parsed.supervisors.length} supervisors (${parsed.supervisors.filter((s) => s.gender === "F").length} F, ${parsed.supervisors.filter((s) => s.gender === "M").length} M)`);
+    summary.push(`${parsed.supervisors.length} invigilators (${parsed.supervisors.filter((s) => s.gender === "F").length} F, ${parsed.supervisors.filter((s) => s.gender === "M").length} M)`);
     sample = { head: ["Name", "Gender"], rows: parsed.supervisors.slice(0, 8).map((s) => [s.name, s.gender]) };
   } else {
     const days = new Set(parsed.timetable.map((e) => e.date)).size;
@@ -146,7 +146,7 @@ export async function runImport(_: ImportState, fd: FormData): Promise<ImportSta
   } else if (parsed.kind === "rooms-csv") {
     message = `Imported ${await applyRoomsImport(db, period.id, parsed.rooms)} rooms.`;
   } else if (parsed.kind === "supervisors") {
-    message = `Imported ${await applySupervisorImport(db, parsed.supervisors)} supervisors.`;
+    message = `Imported ${await applySupervisorImport(db, parsed.supervisors)} invigilators.`;
   } else {
     message = `Imported ${await applyTimetableImport(db, period.id, parsed.timetable)} timetable entries.`;
   }

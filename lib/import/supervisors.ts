@@ -1,16 +1,18 @@
 import type { ImportIssue, ImportResult, SupervisorRow } from "@/lib/domain/types";
 import { squash } from "./cells";
 
-/** Parses the Supervisor/Teacher tab (columns "Nama Pengawas" and "Gender"). */
+const NAME_HEADERS = new Set(["invigilator name", "invigilator", "nama invigilator", "nama pengawas", "name", "nama"]);
+
+/** Parses the invigilator list (columns "Invigilator name", or the older "Nama Pengawas", and "Gender"). */
 export function parseSupervisors(rows: string[][]): ImportResult<SupervisorRow[]> {
   const data: SupervisorRow[] = [];
   const errors: ImportIssue[] = [];
   const warnings: ImportIssue[] = [];
   const header = (rows[0] ?? []).map((c) => (c ?? "").trim().toLowerCase());
-  const nameCol = header.findIndex((h) => h === "nama pengawas" || h === "name" || h === "nama");
+  const nameCol = header.findIndex((h) => NAME_HEADERS.has(h));
   const genderCol = header.findIndex((h) => h === "gender" || h === "jenis kelamin");
   if (nameCol < 0 || genderCol < 0) {
-    return { data, warnings, errors: [{ code: "MISSING_COLUMN", message: 'Expected columns "Nama Pengawas" and "Gender".' }] };
+    return { data, warnings, errors: [{ code: "MISSING_COLUMN", message: 'Expected columns "Invigilator name" and "Gender".' }] };
   }
   const seen = new Set<string>();
   rows.slice(1).forEach((r, i) => {

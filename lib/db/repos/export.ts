@@ -23,13 +23,13 @@ export async function exportCsv(db: Db, table: ExportTable): Promise<string> {
 
   if (table === "roster") {
     const a = (await loadAssignments(db)).sort((x, y) => x.date.localeCompare(y.date) || x.session - y.session || x.roomNumber - y.roomNumber);
-    return toCsv(["date", "session", "room", "supervisor"], a.map((x) => [x.date, x.session, x.roomNumber, x.supervisorName]));
+    return toCsv(["date", "session", "room", "invigilator"], a.map((x) => [x.date, x.session, x.roomNumber, x.supervisorName]));
   }
 
   if (table === "absences") {
     const a = await listAbsences(db);
     return toCsv(
-      ["date", "session", "room", "homeroom", "nis", "name", "class", "subject", "reason", "note", "supervisor", "report_status"],
+      ["date", "session", "room", "homeroom", "nis", "name", "class", "subject", "reason", "note", "invigilator", "report_status"],
       a.map((x) => [x.date, x.session, x.roomNumber, x.homeroom, x.nis, x.name, x.className, x.subject, x.reason, x.note, x.supervisor, x.reportStatus]),
     );
   }
@@ -53,7 +53,7 @@ export async function exportCsv(db: Db, table: ExportTable): Promise<string> {
   }
 
   return toCsv(
-    ["date", "session", "room", "supervisor", "status", "submitted_at_utc", "actual_start", "actual_end", "registered", "present", "absent", "notes"],
+    ["date", "session", "room", "invigilator", "status", "submitted_at_utc", "actual_start", "actual_end", "registered", "present", "absent", "notes"],
     reports.map((r) => {
       const st = r.participants.flatMap((g) => g.students);
       return [

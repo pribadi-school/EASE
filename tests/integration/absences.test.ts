@@ -79,6 +79,6 @@ describe("absence recap", () => {
     const csv = await exportCsv(testDb(), "absences");
     const rows = Papa.parse<Record<string, string>>(csv.replace(/^﻿/, ""), { header: true, skipEmptyLines: true }).data;
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ date: "2026-12-09", session: "1", room: "2", nis: "1101", subject: "Biology", reason: "sick", note: "Demam sejak pagi", supervisor: "Fa", report_status: "draft" });
+    expect(rows[0]).toMatchObject({ date: "2026-12-09", session: "1", room: "2", nis: "1101", subject: "Biology", reason: "sick", note: "Demam sejak pagi", invigilator: "Fa", report_status: "draft" });
   });
 });

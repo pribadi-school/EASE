@@ -10,7 +10,7 @@ import { Button, Card, Chip, Input, Label, Notice, Textarea, cn } from "@/compon
 import { dayLabel, roomLabel } from "@/lib/format";
 import { useAutosave } from "./use-autosave";
 import { SignatureField } from "./signature-field";
-import { submitReportAction } from "@/app/(supervisor)/supervisor/report/[sessionId]/[roomId]/actions";
+import { submitReportAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 const REASONS: { id: AbsenceReason; label: string }[] = [
   { id: "sick", label: "Sick" },
@@ -147,7 +147,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
       </div>
 
       <div className="flex items-center justify-between">
-        <Link href="/supervisor" className="text-sm font-semibold text-primary">
+        <Link href="/invigilator" className="text-sm font-semibold text-primary">
           ← My schedule
         </Link>
         {submitted && <Chip tone="green">Submitted</Chip>}
@@ -189,7 +189,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
             <dd className="font-semibold">{dayLabel(initial.date)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Supervisor</dt>
+            <dt className="text-xs text-muted">Invigilator</dt>
             <dd className="font-semibold">{supervisorName}</dd>
           </div>
         </dl>
@@ -310,7 +310,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
         <Textarea value={payload.notes} disabled={locked} placeholder="Incidents, late arrivals, device problems…" onChange={(e) => setField("notes", e.target.value)} className="min-h-24" />
       </Card>
 
-      <Card title="Signature">
+      <Card title="Invigilator signature">
         <SignatureField reportId={initial.id} fileId={initial.signatureFileId} locked={locked} onChange={setSignature} />
       </Card>
 

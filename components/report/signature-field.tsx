@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import SignaturePad from "signature_pad";
-import { clearSignatureAction, saveSignatureAction } from "@/app/(supervisor)/supervisor/report/[sessionId]/[roomId]/actions";
+import { clearSignatureAction, saveSignatureAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 /** PNG of only the drawn strokes (plus a small margin), so the signature fills the PDF slot. */
 function croppedPng(c: HTMLCanvasElement): string {

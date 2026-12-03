@@ -8,11 +8,11 @@ import { logAudit } from "@/lib/audit";
 import { backWith, str } from "@/lib/admin/flash";
 
 const MESSAGES: Record<string, string> = {
-  GENDER_MISMATCH: "Female supervisors take Putri rooms and male supervisors take Putra rooms.",
-  DOUBLE_BOOKED: "That supervisor is already in another room this session.",
-  REPORT_SUBMITTED: "This room's report is already submitted, so its supervisor can't change. Unlock the report first.",
-  HAS_DRAFT: "The supervisor has started this report. Choose another supervisor instead of clearing it.",
-  NOT_FOUND: "That room or supervisor no longer exists.",
+  GENDER_MISMATCH: "Female invigilators take Putri rooms and male invigilators take Putra rooms.",
+  DOUBLE_BOOKED: "That invigilator is already in another room this session.",
+  REPORT_SUBMITTED: "This room's report is already submitted, so its invigilator can't change. Unlock the report first.",
+  HAS_DRAFT: "The invigilator has started this report. Choose another invigilator instead of clearing it.",
+  NOT_FOUND: "That room or invigilator no longer exists.",
 };
 
 export async function saveAssignmentAction(sessionId: number, roomId: number, supervisorId: number | null): Promise<{ ok: true } | { ok: false; message: string }> {
@@ -31,5 +31,5 @@ export async function autoAssignAction(fd: FormData) {
   revalidatePath("/admin", "layout");
   const day = str(fd, "day");
   const base = day ? `/admin/roster?day=${day}` : "/admin/roster";
-  backWith(base, res.unfilled ? "err" : "msg", res.unfilled ? `Added ${res.added} duties, but ${res.unfilled} room-session(s) have no free supervisor.` : `Added ${res.added} duties. Every room that needs a supervisor now has one.`);
+  backWith(base, res.unfilled ? "err" : "msg", res.unfilled ? `Added ${res.added} duties, but ${res.unfilled} room-session(s) have no free invigilator.` : `Added ${res.added} duties. Every room that needs an invigilator now has one.`);
 }

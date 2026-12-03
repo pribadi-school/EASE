@@ -12,7 +12,7 @@ export function LoginForm(props: { supervisors: { id: number; name: string }[]; 
   const [admState, admAction, admPending] = useActionState<LoginState, FormData>(loginAdmin, {});
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "supervisor", label: "Supervisor" },
+    { id: "supervisor", label: "Invigilator" },
     { id: "admin", label: "Admin" },
   ];
 

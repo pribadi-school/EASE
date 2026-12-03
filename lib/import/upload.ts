@@ -59,7 +59,7 @@ export async function parseUpload(kind: UploadKind, buf: Buffer, filename: strin
       return { parsed: { kind, rooms: r.data }, warnings: r.warnings, errors: r.errors };
     }
     case "supervisors": {
-      const rows = isXlsx(filename) ? await firstSheetRows(buf, /supervisor|teacher|pengawas/i) : csvRows(buf.toString("utf8"));
+      const rows = isXlsx(filename) ? await firstSheetRows(buf, /invigilator|supervisor|teacher|pengawas/i) : csvRows(buf.toString("utf8"));
       const r = parseSupervisors(rows);
       return { parsed: { kind, supervisors: r.data }, warnings: r.warnings, errors: r.errors };
     }

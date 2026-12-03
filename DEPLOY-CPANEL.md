@@ -80,7 +80,7 @@ bash ~/repositories/EASE/scripts/cpanel-deploy.sh
 
 It gets the latest code, installs packages, creates/updates the database tables, builds the site and restarts it. The first run takes several minutes. It ends with `✓ EASE is deployed`.
 
-Then open `https://YOUR-SITE/supervisorEASE` and sign in as admin.
+Then open `https://YOUR-SITE/invigilatorEASE` and sign in as admin.
 
 ## 6. Load the data (once, after the first deploy)
 

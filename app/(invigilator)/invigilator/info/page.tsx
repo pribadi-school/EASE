@@ -35,7 +35,7 @@ export default async function SupervisorExamInfo({ searchParams }: { searchParam
       {dutyDates.length > 1 && (
         <div className="flex gap-1 overflow-x-auto">
           {dutyDates.map((x) => (
-            <a key={x} href={`/supervisor/info?day=${x}`} className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold ${x === date ? "bg-primary text-white" : "bg-surface text-muted ring-1 ring-line"}`}>
+            <a key={x} href={`/invigilator/info?day=${x}`} className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold ${x === date ? "bg-primary text-white" : "bg-surface text-muted ring-1 ring-line"}`}>
               {dayLabel(x).split(" ").slice(0, 2).join(" ")}
             </a>
           ))}

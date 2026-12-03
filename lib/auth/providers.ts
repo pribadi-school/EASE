@@ -36,7 +36,7 @@ export function buildProviders(env: Env): (Provider & { id: string })[] {
     // Every save and submit is logged with the device that made it.
     withId("supervisor", Credentials({
       id: "supervisor",
-      name: "Supervisor",
+      name: "Invigilator",
       credentials: { supervisorId: { type: "text" } },
       async authorize(c) {
         const supervisorId = Number(c?.supervisorId);

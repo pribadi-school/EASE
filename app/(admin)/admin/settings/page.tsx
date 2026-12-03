@@ -129,7 +129,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
             <div className="sm:col-span-2">
               <Button variant="primary">Change password</Button>
-              <p className="mt-2 text-xs text-muted">At least 8 characters. Supervisors don&apos;t need a password: they only choose their name.</p>
+              <p className="mt-2 text-xs text-muted">At least 8 characters. Invigilators don&apos;t need a password: they only choose their name.</p>
             </div>
           </form>
         </Card>

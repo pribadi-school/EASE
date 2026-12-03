@@ -31,7 +31,7 @@ export default async function SupervisorSchedule() {
   const mine = new Map(duties.map((x) => [`${x.date}|${x.session}`, roomLabel(x.roomNumber, x.roomHomeroom)]));
 
   const DutyCard = ({ x }: { x: (typeof withTimes)[number] }) => (
-    <Link href={`/supervisor/report/${x.sessionId}/${x.roomId}`} className="block rounded-[var(--radius-card)] border border-line bg-surface p-4 transition hover:border-primary">
+    <Link href={`/invigilator/report/${x.sessionId}/${x.roomId}`} className="block rounded-[var(--radius-card)] border border-line bg-surface p-4 transition hover:border-primary">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs font-semibold text-muted">

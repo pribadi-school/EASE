@@ -13,5 +13,5 @@ export async function unlockReportAction(fd: FormData) {
   await unlockReport(getDb(), id);
   await logAudit({ actorRole: "admin", actorId: null, action: "report.unlock", entity: "exam_report", entityId: id });
   revalidatePath("/admin", "layout");
-  backWith(`/admin/reports/${id}`, "msg", "Report unlocked. The supervisor can edit and submit it again.");
+  backWith(`/admin/reports/${id}`, "msg", "Report unlocked. The invigilator can edit and submit it again.");
 }

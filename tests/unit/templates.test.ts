@@ -46,7 +46,7 @@ describe("import templates", () => {
   test("the sheet the importer reads comes first, and every template has a Read me tab", async () => {
     expect((await sheetNames(await buildTemplate("students-csv")))[0]).toBe("Students");
     expect((await sheetNames(await buildTemplate("rooms-csv")))[0]).toBe("Rooms");
-    expect((await sheetNames(await buildTemplate("supervisors")))[0]).toBe("Supervisors");
+    expect((await sheetNames(await buildTemplate("supervisors")))[0]).toBe("Invigilators");
     expect((await sheetNames(await buildTemplate("schedule")))[0]).toBe("Schedule");
     for (const kind of TEMPLATE_KINDS as readonly UploadKind[]) expect(await sheetNames(await buildTemplate(kind))).toContain("Read me");
   });

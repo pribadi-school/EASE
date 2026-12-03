@@ -29,7 +29,7 @@ export function SubmissionGridView({ grid, compact }: { grid: SubmissionGrid; co
                 const inner = (
                   <div className={cn("flex flex-col gap-1 rounded-lg p-1.5", c.reportId !== null && "hover:bg-canvas")}>
                     <Chip tone={TONE[c.status]}>{LABEL[c.status]}</Chip>
-                    {!compact && <span className={cn("truncate text-xs", c.supervisor ? "text-muted" : "font-semibold text-accent")}>{c.supervisor ?? "No supervisor"}</span>}
+                    {!compact && <span className={cn("truncate text-xs", c.supervisor ? "text-muted" : "font-semibold text-accent")}>{c.supervisor ?? "No invigilator"}</span>}
                   </div>
                 );
                 return (

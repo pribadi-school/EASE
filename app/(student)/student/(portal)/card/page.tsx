@@ -56,7 +56,7 @@ export default async function ExamCard() {
               <div className="size-24 rounded-lg bg-white p-1.5" dangerouslySetInnerHTML={{ __html: qr }} aria-label={`QR code for NIS ${h.student.nis}`} />
             </div>
           </div>
-          <p className="mt-3 text-center text-[11px] text-muted">Show this card to your supervisor at the start of every exam.</p>
+          <p className="mt-3 text-center text-[11px] text-muted">Show this card to your invigilator at the start of every exam.</p>
         </div>
       </div>
       <div className="no-print flex justify-center">

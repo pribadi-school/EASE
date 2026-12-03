@@ -61,9 +61,12 @@ main() {
   if command -v cloudlinux-selector >/dev/null 2>&1; then
     cloudlinux-selector restart --json --interpreter nodejs --app-root repositories/EASE >/dev/null 2>&1 || true
   fi
+  # LiteSpeed (lsnode) can keep the old copy of the app running with the old build and
+  # settings; stop it, and the next visit starts a fresh one. Other apps are not touched.
+  pkill -f "lsnode:$app_dir/" 2>/dev/null || true
 
   echo "✓ EASE is deployed ($(git log -1 --format='%h %s'))."
-  echo "  Open the site and sign in at /supervisorEASE. If it shows an error, read $app_dir/stderr.log"
+  echo "  Open the site and sign in at /invigilatorEASE. If it shows an error, read $app_dir/stderr.log"
 }
 
 main "$@"

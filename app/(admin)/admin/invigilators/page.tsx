@@ -14,24 +14,24 @@ export default async function SupervisorsPage({ searchParams }: { searchParams: 
   const [list, duties] = await Promise.all([listSupervisors(db), dutyCounts(db)]);
   const editing = sp.edit ? list.find((s) => s.id === Number(sp.edit)) : undefined;
   const groups = [
-    { g: "F" as const, title: "Female supervisors · girls' rooms (Putri)" },
-    { g: "M" as const, title: "Male supervisors · boys' rooms (Putra)" },
+    { g: "F" as const, title: "Female invigilators · girls' rooms (Putri)" },
+    { g: "M" as const, title: "Male invigilators · boys' rooms (Putra)" },
   ];
 
   return (
     <>
       <PageHeader
-        title="Supervisors"
-        subtitle={`${list.filter((s) => s.isActive).length} active. Female supervisors take Putri rooms, male supervisors take Putra rooms.`}
+        title="Invigilators"
+        subtitle={`${list.filter((s) => s.isActive).length} active. Female invigilators take Putri rooms, male invigilators take Putra rooms.`}
         actions={
-          <Link href="/admin/supervisors?add=1">
-            <Button variant="primary">Add supervisor</Button>
+          <Link href="/admin/invigilators?add=1">
+            <Button variant="primary">Add invigilator</Button>
           </Link>
         }
       />
       <Flash msg={sp.msg} err={sp.err} />
       {(editing || sp.add) && (
-        <Card title={editing ? `Edit ${editing.name}` : "Add supervisor"} className="mb-5">
+        <Card title={editing ? `Edit ${editing.name}` : "Add invigilator"} className="mb-5">
           <form action={saveSupervisorAction} className="grid items-end gap-3 sm:grid-cols-[1fr_180px_auto]">
             {editing && <input type="hidden" name="id" value={editing.id} />}
             <div>
@@ -51,7 +51,7 @@ export default async function SupervisorsPage({ searchParams }: { searchParams: 
             </label>
             <div className="flex gap-2 sm:col-span-3">
               <Button variant="primary">Save</Button>
-              <Link href="/admin/supervisors">
+              <Link href="/admin/invigilators">
                 <Button type="button">Cancel</Button>
               </Link>
             </div>
@@ -75,7 +75,7 @@ export default async function SupervisorsPage({ searchParams }: { searchParams: 
                     </div>
                     <div className="flex items-center gap-1">
                       {!s.isActive && <Chip>Inactive</Chip>}
-                      <Link href={`/admin/supervisors?edit=${s.id}`}>
+                      <Link href={`/admin/invigilators?edit=${s.id}`}>
                         <Button size="sm" variant="ghost">
                           Edit
                         </Button>

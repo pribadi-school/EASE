@@ -7,7 +7,7 @@ const TEMPLATES = [
   { kind: "students-csv", title: "Students list", text: "One sheet: room, nis, name, class, email. Good for adding students." },
   { kind: "student-emails", title: "Student emails", text: "One tab per class with name and email. Or skip the template and upload the Google Admin Console export." },
   { kind: "rooms-csv", title: "Rooms", text: "Number, capacity, homeroom and gender (PUTRI or PUTRA)." },
-  { kind: "supervisors", title: "Supervisors", text: "Name and gender (F or M) of every teacher who can supervise." },
+  { kind: "supervisors", title: "Invigilators", text: "Name and gender (F or M) of every teacher who can invigilate." },
   { kind: "schedule", title: "Exam schedule", text: "The timetable grid with one column per grade. Its dates start on the current first exam day." },
 ];
 
