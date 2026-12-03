@@ -21,8 +21,11 @@ main() {
     echo "  cPanel → Setup Node.js App → Create Application, Application root: repositories/EASE, startup file: server.js"
     exit 1
   fi
+  # cPanel's activate script reads variables that may be unset, so relax `set -u` while it runs.
+  set +u
   # shellcheck disable=SC1090
   source "$activate"
+  set -u
   echo "• Node $(node -v), npm $(npm -v)"
 
   if [ ! -f .env.local ]; then
