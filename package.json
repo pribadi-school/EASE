@@ -16,6 +16,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:export-sql": "tsx scripts/export-sql.ts",
+    "db:export-data": "powershell -ExecutionPolicy Bypass -File scripts/export-data.ps1",
     "hash-password": "tsx scripts/hash-password.ts"
   },
   "dependencies": {

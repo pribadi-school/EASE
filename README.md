@@ -6,7 +6,7 @@ Web app for running the A-EASE exam week: participants, rooms, timetable, superv
 - **Supervisor** (*pengawas*): signs in at `/supervisorEASE` by choosing their name (no password) and fills in the exam report on a phone or Chromebook. Anyone who can open the page can pick any name, so every save and submit is logged with the device that made it (visible on the report view).
 - **Student**: signs in at the site address itself (`https://YOUR-SITE/`) with their school email (Google). Switched on once Google Workspace is set up. Staff use `https://YOUR-SITE/supervisorEASE` (any capitalisation works); there is no `/login` page.
 
-Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Drizzle ORM + MySQL/MariaDB · Auth.js v5 · @react-pdf/renderer. Hosted on Vercel, database on the school's cPanel MySQL.
+Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Drizzle ORM + MySQL/MariaDB · Auth.js v5 · @react-pdf/renderer. Hosted on the school's cPanel (Node.js app + MySQL on the same server): see **[DEPLOY-CPANEL.md](DEPLOY-CPANEL.md)**.
 
 Design and plan: [`docs/superpowers/specs/2026-12-01-ease-exam-app-design.md`](docs/superpowers/specs/2026-12-01-ease-exam-app-design.md), [`docs/superpowers/plans/2026-12-01-ease-exam-app.md`](docs/superpowers/plans/2026-12-01-ease-exam-app.md).
 
@@ -88,7 +88,11 @@ A student can sign in only if the account is on the school domain **and** its em
 | "Access blocked" / "This app is blocked" / "admin has not approved" | The app is not Trusted for under-18 users | Step 4, for the right organisational unit; wait a few minutes |
 | The app's "Use your school Google account … check your email on the participant list" message | Signed in with a personal Gmail, or their email isn't saved on their student record | Use the @pribadidepok.sch.id account; check the student under Participants |
 
-## 5. Deploying to Vercel
+## 5. Deploying
+
+**On the school's cPanel (the chosen setup):** follow [DEPLOY-CPANEL.md](DEPLOY-CPANEL.md). The code goes to `~/repositories/EASE`, cPanel's *Setup Node.js App* runs `server.js`, and `bash ~/repositories/EASE/scripts/cpanel-deploy.sh` installs, migrates, builds and restarts. The database is on the same server, so Remote MySQL stays closed.
+
+**Alternative, on Vercel:**
 
 1. Push this repository to a **private** GitHub repository (the real student data is not in it).
 2. Vercel → *Add New Project* → import the repository. Framework: Next.js. Region: **Singapore (sin1)** (set in `vercel.json`).

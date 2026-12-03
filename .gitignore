@@ -50,6 +50,11 @@ next-env.d.ts
 # Real student data stays on this machine only (not in the repository)
 /data/seed/source/
 /db/seed.sql
+/db/ease-data.sql*
+
+# cPanel / Passenger logs on the server
+/stderr.log
+/stdout.log
 
 # production build used for speed checks
 /.next-prod/
