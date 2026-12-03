@@ -250,6 +250,20 @@ ALTER TABLE `exam_reports` ADD `last_save_id` varchar(40);
 ALTER TABLE `exam_reports` ADD `snapshot` text;
 ALTER TABLE `exam_rules` ADD `prohibited_materials` text;
 ALTER TABLE `exam_rules` ADD `exam_code` varchar(100);
+CREATE TABLE `corridor_duties` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`session_id` int NOT NULL,
+	`gender` enum('F','M') NOT NULL,
+	`supervisor_id` int NOT NULL,
+	`created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	`updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	CONSTRAINT `corridor_duties_id` PRIMARY KEY(`id`),
+	CONSTRAINT `corridor_session_gender` UNIQUE(`session_id`,`gender`),
+	CONSTRAINT `corridor_session_supervisor` UNIQUE(`session_id`,`supervisor_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_session_id_sessions_id_fk` FOREIGN KEY (`session_id`) REFERENCES `sessions`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_supervisor_id_supervisors_id_fk` FOREIGN KEY (`supervisor_id`) REFERENCES `supervisors`(`id`) ON DELETE no action ON UPDATE no action;
 
 SET FOREIGN_KEY_CHECKS = 1;
 

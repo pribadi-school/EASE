@@ -17,6 +17,7 @@ const TABLES = [
   "cheating_reports",
   "files",
   "supervisor_assignments",
+  "corridor_duties",
   "timetable_entries",
   "sessions",
   "exam_days",

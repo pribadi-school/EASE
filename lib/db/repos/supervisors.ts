@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db } from "../client";
-import { attendance, examReports, supervisorAssignments, supervisors } from "../schema";
+import { attendance, corridorDuties, examReports, supervisorAssignments, supervisors } from "../schema";
 import type { SupervisorGender } from "@/lib/domain/types";
 
 export async function findActiveSupervisor(db: Db, id: number) {
@@ -43,7 +43,8 @@ export async function saveSupervisor(db: Db, input: { id?: number; name: string;
 export async function deleteSupervisor(db: Db, id: number) {
   const [a] = await db.select({ n: sql<number>`COUNT(*)` }).from(supervisorAssignments).where(eq(supervisorAssignments.supervisorId, id));
   const [r] = await db.select({ n: sql<number>`COUNT(*)` }).from(examReports).where(eq(examReports.supervisorId, id));
-  if (Number(a.n) > 0 || Number(r.n) > 0) return { ok: false as const, reason: "HAS_DUTIES" };
+  const [c] = await db.select({ n: sql<number>`COUNT(*)` }).from(corridorDuties).where(eq(corridorDuties.supervisorId, id));
+  if (Number(a.n) > 0 || Number(r.n) > 0 || Number(c.n) > 0) return { ok: false as const, reason: "HAS_DUTIES" };
   await db.delete(supervisors).where(eq(supervisors.id, id));
   return { ok: true as const };
 }

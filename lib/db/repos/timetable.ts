@@ -1,6 +1,6 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db } from "../client";
-import { examDays, examPeriods, examReports, sessions, supervisorAssignments, timetableEntries } from "../schema";
+import { corridorDuties, examDays, examPeriods, examReports, sessions, supervisorAssignments, timetableEntries } from "../schema";
 import { addDays, isoDate } from "@/lib/domain/dates";
 import { activePeriod } from "./rooms";
 
@@ -51,6 +51,7 @@ export async function pruneEmptyDays(tx: Pick<Db, "execute">): Promise<void> {
     AND NOT EXISTS (SELECT 1 FROM exam_reports r WHERE r.session_id = s.id)
     AND NOT EXISTS (SELECT 1 FROM cheating_reports c WHERE c.session_id = s.id)`;
   await tx.execute(sql`DELETE a FROM supervisor_assignments a WHERE a.session_id IN (SELECT s.id FROM sessions s WHERE ${emptySession})`);
+  await tx.execute(sql`DELETE c FROM corridor_duties c WHERE c.session_id IN (SELECT s.id FROM sessions s WHERE ${emptySession})`);
   await tx.execute(sql`DELETE s FROM sessions s WHERE ${emptySession}`);
   await tx.execute(sql`DELETE d FROM exam_days d WHERE NOT EXISTS (SELECT 1 FROM sessions s WHERE s.day_id = d.id)`);
 }
@@ -76,7 +77,8 @@ export async function deleteSession(db: Db, id: number) {
   const [e] = await db.select({ n: sql<number>`COUNT(*)` }).from(timetableEntries).where(eq(timetableEntries.sessionId, id));
   const [a] = await db.select({ n: sql<number>`COUNT(*)` }).from(supervisorAssignments).where(eq(supervisorAssignments.sessionId, id));
   const [r] = await db.select({ n: sql<number>`COUNT(*)` }).from(examReports).where(eq(examReports.sessionId, id));
-  if (Number(e.n) + Number(a.n) + Number(r.n) > 0) return { ok: false as const, reason: "Remove this session's exams and duties first." };
+  const [c] = await db.select({ n: sql<number>`COUNT(*)` }).from(corridorDuties).where(eq(corridorDuties.sessionId, id));
+  if (Number(e.n) + Number(a.n) + Number(r.n) + Number(c.n) > 0) return { ok: false as const, reason: "Remove this session's exams and duties (rooms and corridor) first." };
   await db.delete(sessions).where(eq(sessions.id, id));
   return { ok: true as const };
 }

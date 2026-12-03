@@ -22,13 +22,21 @@ export function validateAssignment(a: Assignment, others: Assignment[], rooms: R
  * Fills every needed room-session that has no supervisor yet. Within each
  * gender group it picks the eligible supervisor with the fewest duties so
  * far, then the fewest that day, then by name; nobody is placed in two
- * rooms in the same session. Existing assignments are kept.
+ * rooms in the same session. Existing assignments are kept. Teachers on
+ * corridor duty in a session (`elsewhere`) get no room that session; corridor
+ * duties don't count in the totals.
  */
-export function autoAssign(needed: RoomSessionKey[], rooms: RoomRow[], sups: SupervisorRow[], fixed: Assignment[]): Assignment[] {
+export function autoAssign(
+  needed: RoomSessionKey[],
+  rooms: RoomRow[],
+  sups: SupervisorRow[],
+  fixed: Assignment[],
+  elsewhere: { date: string; session: number; supervisorName: string }[] = [],
+): Assignment[] {
   const out: Assignment[] = [...fixed];
   const total = new Map<string, number>();
   const perDay = new Map<string, number>();
-  const busy = new Set<string>();
+  const busy = new Set<string>(elsewhere.map((e) => `${e.supervisorName}|${slot(e)}`));
   const filled = new Set(fixed.map(cell));
   const bump = (a: Assignment) => {
     total.set(a.supervisorName, (total.get(a.supervisorName) ?? 0) + 1);

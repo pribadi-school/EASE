@@ -5,6 +5,8 @@ import { autoAssign, genderForRoom } from "@/lib/domain/roster";
 import { neededRoomSessions } from "@/lib/domain/participants";
 import type { Assignment, SessionNo } from "@/lib/domain/types";
 import { loadDomain } from "./domain";
+import { loadCorridor, onCorridor } from "./corridor";
+import { reportStarted } from "./reports";
 
 export interface AssignmentRow extends Assignment {
   id: number;
@@ -33,7 +35,7 @@ export async function loadAssignments(db: Db): Promise<AssignmentRow[]> {
   return rows.map((r) => ({ ...r, session: r.session as SessionNo }));
 }
 
-export type SaveAssignmentResult = { ok: true } | { ok: false; reason: "GENDER_MISMATCH" | "DOUBLE_BOOKED" | "REPORT_SUBMITTED" | "HAS_DRAFT" | "NOT_FOUND" };
+export type SaveAssignmentResult = { ok: true } | { ok: false; reason: "GENDER_MISMATCH" | "DOUBLE_BOOKED" | "ON_CORRIDOR" | "REPORT_SUBMITTED" | "HAS_DRAFT" | "NOT_FOUND" };
 
 /**
  * Sets (or clears, with null) the supervisor of one room-session.
@@ -43,13 +45,15 @@ export async function saveAssignment(db: Db, sessionId: number, roomId: number, 
   const [room] = await db.select().from(rooms).where(eq(rooms.id, roomId));
   if (!room) return { ok: false, reason: "NOT_FOUND" };
   const [report] = await db
-    .select({ id: examReports.id, status: examReports.status, sig: examReports.signatureFileId, supervisorId: examReports.supervisorId })
+    .select({ id: examReports.id, status: examReports.status, sig: examReports.signatureFileId, supervisorId: examReports.supervisorId, started: reportStarted })
     .from(examReports)
     .where(and(eq(examReports.sessionId, sessionId), eq(examReports.roomId, roomId)));
   if (report?.status === "submitted") return { ok: false, reason: "REPORT_SUBMITTED" };
 
   if (supervisorId === null) {
-    if (report) return { ok: false, reason: "HAS_DRAFT" }; // a draft needs an owner; reassign instead
+    if (report && Number(report.started)) return { ok: false, reason: "HAS_DRAFT" }; // a draft needs an owner; reassign instead
+    // A report that was only opened (nothing filled in) goes away with the duty.
+    if (report) await db.delete(examReports).where(and(eq(examReports.id, report.id), eq(examReports.status, "draft")));
     await db.delete(supervisorAssignments).where(and(eq(supervisorAssignments.sessionId, sessionId), eq(supervisorAssignments.roomId, roomId)));
     return { ok: true };
   }
@@ -57,6 +61,7 @@ export async function saveAssignment(db: Db, sessionId: number, roomId: number, 
   const [sup] = await db.select().from(supervisors).where(eq(supervisors.id, supervisorId));
   if (!sup) return { ok: false, reason: "NOT_FOUND" };
   if (genderForRoom(room) !== sup.gender) return { ok: false, reason: "GENDER_MISMATCH" };
+  if (await onCorridor(db, sessionId, supervisorId)) return { ok: false, reason: "ON_CORRIDOR" };
 
   try {
     await db.transaction(async (tx) => {
@@ -88,7 +93,8 @@ export async function applyAutoAssign(db: Db): Promise<{ added: number; unfilled
   const existing = await loadAssignments(db);
   const needed = neededRoomSessions(d.rooms, d.students, d.timetable);
   const active = d.supervisors.filter((s) => s.isActive);
-  const out = autoAssign(needed, d.rooms, active, existing);
+  const corridor = await loadCorridor(db);
+  const out = autoAssign(needed, d.rooms, active, existing, corridor);
   const fresh = out.slice(existing.length);
   const sessionId = new Map(d.sessions.map((s) => [`${s.date}|${s.number}`, s.id]));
   const roomId = new Map(d.rooms.map((r) => [r.number, r.id]));

@@ -5,6 +5,7 @@ import { neededRoomSessions } from "@/lib/domain/participants";
 import type { SessionNo } from "@/lib/domain/types";
 import { loadDomain } from "./domain";
 import { loadAssignments } from "./roster";
+import { reportStarted } from "./reports";
 
 export type CellStatus = "not_started" | "draft" | "submitted";
 
@@ -34,7 +35,7 @@ export async function getSubmissionGrid(db: Db, date: string): Promise<Submissio
     ? await db
         .select({ id: examReports.id, sessionId: examReports.sessionId, roomId: examReports.roomId, status: examReports.status })
         .from(examReports)
-        .where(inArray(examReports.sessionId, sessionsOfDay.map((s) => s.id)))
+        .where(and(inArray(examReports.sessionId, sessionsOfDay.map((s) => s.id)), reportStarted))
     : [];
 
   const cells: Record<string, GridCell> = {};

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cn } from "@/components/ui";
-import { saveAssignmentAction } from "./actions";
+import { saveAssignmentAction, saveCorridorAction } from "./actions";
 
 export interface CellOption {
   id: number;
@@ -12,7 +12,13 @@ export interface CellOption {
   busyElsewhere: boolean;
 }
 
-export function RosterCell(props: { sessionId: number; roomId: number; current: number | null; options: CellOption[]; locked: boolean }) {
+/** A room of the session, or the female ("F") / male ("M") corridor. */
+export type CellTarget = { roomId: number } | { corridor: "F" | "M" };
+
+export function RosterCell(props: { sessionId: number; target: CellTarget; current: number | null; options: CellOption[]; locked: boolean }) {
+  const corridor = "corridor" in props.target ? props.target.corridor : null;
+  const save = (sup: number | null) =>
+    "corridor" in props.target ? saveCorridorAction(props.sessionId, props.target.corridor, sup) : saveAssignmentAction(props.sessionId, props.target.roomId, sup);
   const router = useRouter();
   const [value, setValue] = useState(props.current ? String(props.current) : "");
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +27,7 @@ export function RosterCell(props: { sessionId: number; roomId: number; current: 
   return (
     <div>
       <select
-        aria-label="Invigilator"
+        aria-label={corridor ? (corridor === "F" ? "Corridor teacher (female)" : "Corridor teacher (male)") : "Invigilator"}
         value={value}
         disabled={pending || props.locked}
         onChange={(e) => {
@@ -30,7 +36,7 @@ export function RosterCell(props: { sessionId: number; roomId: number; current: 
           setValue(next);
           setError(null);
           start(async () => {
-            const res = await saveAssignmentAction(props.sessionId, props.roomId, next ? Number(next) : null);
+            const res = await save(next ? Number(next) : null);
             if (!res.ok) {
               setValue(prev);
               setError(res.message);
@@ -39,7 +45,7 @@ export function RosterCell(props: { sessionId: number; roomId: number; current: 
         }}
         className={cn(
           "h-9 w-full rounded-lg border px-2 text-[13px]",
-          value ? "border-line bg-white" : "border-dashed border-warning/60 bg-warning-tint/50 text-[#7a4a00]",
+          value ? "border-line bg-white" : corridor ? "border-dashed border-line bg-white text-muted" : "border-dashed border-warning/60 bg-warning-tint/50 text-[#7a4a00]",
           props.locked && "opacity-70",
         )}
       >

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSupervisor } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
-import { clearSignature, saveDraft, saveSignature, submitReport, type ReportDto } from "@/lib/db/repos/reports";
+import { clearSignature, discardDraft, saveDraft, saveSignature, submitReport, type ReportDto } from "@/lib/db/repos/reports";
 import { validateUpload } from "@/lib/domain/upload";
 import type { DraftPayload } from "@/lib/domain/types";
 import { logAudit } from "@/lib/audit";
@@ -32,6 +32,16 @@ export async function saveSignatureAction(reportId: number, dataUrl: string): Pr
 export async function clearSignatureAction(reportId: number): Promise<void> {
   const u = await requireSupervisor();
   await clearSignature(getDb(), reportId, u.supervisorId);
+}
+
+export async function discardDraftAction(reportId: number): Promise<{ ok: true } | { ok: false; message: string }> {
+  const u = await requireSupervisor();
+  const res = await discardDraft(getDb(), reportId, u.supervisorId);
+  if (!res.ok) return { ok: false, message: "This report is already submitted, so it can't be cleared. Ask the exam officer to unlock it." };
+  await logAudit({ actorRole: "supervisor", actorId: u.supervisorId, action: "report.discard", entity: "exam_report", entityId: reportId });
+  revalidatePath("/invigilator");
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }
 
 export async function submitReportAction(reportId: number) {

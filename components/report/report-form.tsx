@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CHECKLIST, ANSWER_LABEL_EN } from "@/lib/checklist";
-import { canSubmit } from "@/lib/domain/report";
+import { canSubmit, payloadOf } from "@/lib/domain/report";
 import type { AbsenceReason, AttendanceStatus, ChecklistAnswer, DraftPayload } from "@/lib/domain/types";
 import type { ReportDto } from "@/lib/db/repos/reports";
 import { Button, Card, Chip, Input, Label, Notice, Textarea, cn } from "@/components/ui";
 import { dayLabel, roomLabel } from "@/lib/format";
 import { useAutosave } from "./use-autosave";
 import { SignatureField } from "./signature-field";
-import { submitReportAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
+import { discardDraftAction, submitReportAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 const REASONS: { id: AbsenceReason; label: string }[] = [
   { id: "sick", label: "Sick" },
@@ -46,8 +47,34 @@ function Segmented<T extends string>({ value, options, onChange, disabled, small
 export function ReportForm({ initial, supervisorName }: { initial: ReportDto; supervisorName: string }) {
   const [submitted, setSubmitted] = useState(initial.status === "submitted");
   const locked = submitted;
-  const { payload, update, status, saveNow, setSignature, stashed, restoreMine, dismissMine, finished } = useAutosave(initial, locked);
+  const { payload, update, status, saveNow, setSignature, stashed, restoreMine, dismissMine, finished, stop, resume } = useAutosave(initial, locked);
+  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [clearing, setClearing] = useState<"ask" | "busy" | null>(null);
+  const [clearError, setClearError] = useState<string | null>(null);
+  const filledIn = (p: DraftPayload) =>
+    !!p.actualStart || !!p.actualEnd || !!p.notes || p.hasSignature || Object.keys(p.checklist).length > 0 || Object.values(p.attendance).some((a) => a?.status);
+  const hasContent = filledIn(payload);
+  const [openedWithDraft] = useState(() => filledIn(payloadOf(initial)));
+
+  const doClear = async () => {
+    setClearing("busy");
+    setClearError(null);
+    await stop();
+    try {
+      const res = await discardDraftAction(initial.id);
+      if (res.ok) {
+        router.replace("/invigilator");
+        router.refresh();
+        return;
+      }
+      setClearError(res.message);
+    } catch {
+      setClearError("Couldn't reach the server, so nothing was cleared. Try again when the connection is back.");
+    }
+    resume();
+    setClearing(null);
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -133,13 +160,13 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
             ? `Changed on another device — loaded at ${status.at}`
             : status.kind === "restored"
               ? "Restored your unsaved changes"
-              : initial.status === "draft" && initial.version > 1
+              : openedWithDraft
                 ? "Draft loaded"
                 : "Changes save automatically";
 
   return (
-    <div className="space-y-4">
-      <div className="no-print sticky top-[52px] z-20 -mx-4 flex items-center justify-between bg-primary-tint px-4 py-2 text-xs font-semibold text-[#14527f]">
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="no-print sticky top-[57px] z-20 -mx-4 flex items-center justify-between bg-primary-tint px-4 py-2 text-xs font-semibold text-[#14527f]">
         <span className={cn(status.kind === "offline" && "text-accent")}>{submitted ? "Submitted — this report is locked" : strip}</span>
         <span>
           {present} / {students.length} present
@@ -322,6 +349,40 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
             Submit report
           </Button>
           <p className="mt-2 text-center text-xs text-muted">After you submit, only the exam officer can unlock this report.</p>
+          {hasContent && (
+            <div className="mt-6 flex flex-col items-center gap-1 border-t border-dashed border-line pt-4">
+              <button type="button" onClick={() => setClearing("ask")} className="rounded-lg px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-tint">
+                Clear draft and start over
+              </button>
+              <p className="text-center text-xs text-muted">Not finished yet? This erases what you filled in and marks the duty “Not started” again.</p>
+            </div>
+          )}
+          {clearError && (
+            <div className="mt-3">
+              <Notice tone="red">{clearError}</Notice>
+            </div>
+          )}
+        </div>
+      )}
+
+      {clearing && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal aria-labelledby="clear-title">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+            <h2 id="clear-title" className="text-lg font-bold">
+              Clear this draft?
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Attendance, times, checklist answers, notes and your signature for {roomLabel(initial.roomNumber, initial.roomHomeroom)}, session {initial.session} will be erased. The duty goes back to “Not started”. This can&apos;t be undone.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <Button className="flex-1" onClick={() => setClearing(null)} disabled={clearing === "busy"}>
+                Keep draft
+              </Button>
+              <Button variant="danger" className="flex-1" onClick={doClear} disabled={clearing === "busy"}>
+                {clearing === "busy" ? "Clearing…" : "Clear draft"}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 

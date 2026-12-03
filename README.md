@@ -3,7 +3,7 @@
 Web app for running the A-EASE exam week: participants, rooms, timetable, supervisor duty roster, exam reports (*berita acara*) with attendance and signatures, and Indonesian PDFs.
 
 - **Admin** (Exam Officer / Head of EASE): imports, roster, monitoring, PDFs, exports, settings. Signs in at `/invigilatorEASE` (Admin tab) with a password, which can be changed under *Settings → Admin password*.
-- **Invigilator** (*pengawas*): signs in at `/invigilatorEASE` by choosing their name (no password) and fills in the exam report on a phone or Chromebook. Anyone who can open the page can pick any name, so every save and submit is logged with the device that made it (visible on the report view).
+- **Invigilator** (*pengawas*): signs in at `/invigilatorEASE` by choosing their name (no password), sees their room duties and corridor duties side by side (tabs on a phone), and fills in the exam report on a phone or Chromebook. An unfinished report can be cleared to start over; a report counts as a draft only once something is filled in. Anyone who can open the page can pick any name, so every save and submit is logged with the device that made it (visible on the report view).
 - **Student**: signs in at the site address itself (`https://YOUR-SITE/`) with their school email (Google). Switched on once Google Workspace is set up. Staff use `https://YOUR-SITE/invigilatorEASE` (any capitalisation works; the old `/supervisorEASE` address forwards there); there is no `/login` page.
 
 Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Drizzle ORM + MySQL/MariaDB · Auth.js v5 · @react-pdf/renderer. Hosted on the school's cPanel (Node.js app + MySQL on the same server): see **[DEPLOY-CPANEL.md](DEPLOY-CPANEL.md)**.
@@ -116,6 +116,6 @@ Both PDFs follow the school's stationery: logo and school name on the left, then
 
 ## 8. Exam-week checklist
 
-- Before Monday: import/confirm data, press **Auto-assign** on the roster and check the load panel, fill in the exam information (rules, allowed and prohibited tools, exam password code) and the pointer links, check *Settings* (Exam Officer name, letterhead).
+- Before Monday: import/confirm data, press **Auto-assign** on the roster and check the load panel, choose the **corridor** teachers (top two rows of the roster: one female and one male teacher per session, picked by hand, not counted in the load panel), fill in the exam information (rules, allowed and prohibited tools, exam password code) and the pointer links, check *Settings* (Exam Officer name, letterhead).
 - During each session: watch **Submissions** and **Absences** (who did not join, by session, day and student); open a report to see who saved what from which device; **Unlock** a submitted report if it needs a correction.
 - After each day: download the day PDFs (berita acara and attendance) from *Submissions*, and the CSV backups from *Export*.

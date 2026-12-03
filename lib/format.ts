@@ -10,7 +10,16 @@ export function shortDayLabel(date: string): string {
   return shortFmt.format(new Date(`${date}T00:00:00Z`)).replace(",", "");
 }
 
-const monthFmt = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+const partFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2026-12-07" → { weekday: "Mon", day: "7", month: "Dec" }, for date stamps. */
+export function dayParts(date: string): { weekday: string; day: string; month: string } {
+  const parts = partFmt.formatToParts(new Date(`${date}T00:00:00Z`));
+  const get = (t: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === t)?.value ?? "";
+  return { weekday: get("weekday"), day: get("day"), month: get("month") };
+}
+
+const monthFmt =new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
 
 /** "2026-12-07","2026-12-11" → "7–11 December 2026"; across months "30 November – 4 December 2026". */
 export function dateRangeLabel(first: string, last: string): string {

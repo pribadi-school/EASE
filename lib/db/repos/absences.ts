@@ -5,6 +5,7 @@ import { neededRoomSessions, participantsFor } from "@/lib/domain/participants";
 import type { AbsenceRow } from "@/lib/domain/absences";
 import type { SessionNo } from "@/lib/domain/types";
 import { loadDomain } from "./domain";
+import { reportStarted } from "./reports";
 
 /**
  * Every student marked absent in any report (drafts included, so the recap is
@@ -73,6 +74,7 @@ export async function absenceOverview(db: Db): Promise<SessionOverview[]> {
   const reports = await db
     .select({ sessionId: examReports.sessionId, status: examReports.status, n: sql<number>`COUNT(*)` })
     .from(examReports)
+    .where(reportStarted)
     .groupBy(examReports.sessionId, examReports.status);
   const count = (list: { sessionId: number; status: string | null; n: number }[], sessionId: number, status: string) =>
     Number(list.find((x) => x.sessionId === sessionId && x.status === status)?.n ?? 0);

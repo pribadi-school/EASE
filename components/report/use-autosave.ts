@@ -53,8 +53,9 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = useRef(false);
   const again = useRef(false);
+  const stopped = useRef(false);
   const lockedRef = useRef(locked);
-  lockedRef.current = locked;
+  lockedRef.current = locked || stopped.current;
 
   const backup = useCallback(
     (p: DraftPayload, unsent: boolean) =>
@@ -199,5 +200,23 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
     write(mineKey, null);
   }, [key, mineKey]);
 
-  return { payload, update, status, saveNow, setSignature, stashed, restoreMine, dismissMine, finished };
+  /** Stops saving for good and forgets this device's copy (used when the draft is cleared). */
+  const stop = useCallback(async () => {
+    stopped.current = true;
+    lockedRef.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    for (let i = 0; inflight.current && i < 150; i++) await new Promise((r) => setTimeout(r, 100));
+    write(key, null);
+    write(mineKey, null);
+  }, [key, mineKey]);
+
+  /** Undoes `stop` when clearing failed; unsent edits are saved again. */
+  const resume = useCallback(() => {
+    stopped.current = false;
+    lockedRef.current = locked;
+    backup(latest.current, latest.current !== confirmed.current);
+    void flush();
+  }, [backup, flush, locked]);
+
+  return { payload, update, status, saveNow, setSignature, stashed, restoreMine, dismissMine, finished, stop, resume };
 }

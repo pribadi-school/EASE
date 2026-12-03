@@ -150,6 +150,22 @@ export const supervisorAssignments = mysqlTable(
   ],
 );
 
+/**
+ * Corridor duty: in each exam session one female and one male teacher stay in
+ * the corridor to keep it clear and quiet. Chosen by hand by the admin.
+ */
+export const corridorDuties = mysqlTable(
+  "corridor_duties",
+  {
+    id: id(),
+    sessionId: int("session_id").notNull().references(() => sessions.id),
+    gender: mysqlEnum("gender", ["F", "M"]).notNull(),
+    supervisorId: int("supervisor_id").notNull().references(() => supervisors.id),
+    ...stamps(),
+  },
+  (t) => [uniqueIndex("corridor_session_gender").on(t.sessionId, t.gender), uniqueIndex("corridor_session_supervisor").on(t.sessionId, t.supervisorId)],
+);
+
 export const examRules = mysqlTable(
   "exam_rules",
   {

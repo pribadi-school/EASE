@@ -5,6 +5,7 @@ import { examReports } from "../schema";
 import { listStudents } from "./students";
 import { getReport } from "./reports";
 import { loadAssignments } from "./roster";
+import { loadCorridor } from "./corridor";
 import { listAbsences } from "./absences";
 
 export type ExportTable = "participants" | "attendance" | "reports" | "roster" | "absences";
@@ -22,8 +23,10 @@ export async function exportCsv(db: Db, table: ExportTable): Promise<string> {
   }
 
   if (table === "roster") {
-    const a = (await loadAssignments(db)).sort((x, y) => x.date.localeCompare(y.date) || x.session - y.session || x.roomNumber - y.roomNumber);
-    return toCsv(["date", "session", "room", "invigilator"], a.map((x) => [x.date, x.session, x.roomNumber, x.supervisorName]));
+    const rooms = (await loadAssignments(db)).map((x) => ({ date: x.date, session: x.session, order: x.roomNumber, room: String(x.roomNumber), name: x.supervisorName }));
+    const corridor = (await loadCorridor(db)).map((c) => ({ date: c.date, session: c.session, order: c.gender === "F" ? 1000 : 1001, room: c.gender === "F" ? "corridor (female)" : "corridor (male)", name: c.supervisorName }));
+    const all = [...rooms, ...corridor].sort((x, y) => x.date.localeCompare(y.date) || x.session - y.session || x.order - y.order);
+    return toCsv(["date", "session", "room", "invigilator"], all.map((x) => [x.date, x.session, x.room, x.name]));
   }
 
   if (table === "absences") {

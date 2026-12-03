@@ -38,9 +38,19 @@ export interface ReportDto {
   attendance: Record<string, AttendanceEntry>;
 }
 
-/** Report status per "sessionId|roomId". */
+/**
+ * True once a report has anything in it. Opening the form creates an empty
+ * row; that alone doesn't make it a draft ("Not started" until something is filled in).
+ */
+export const reportStarted = sql<number>`(${examReports.status} = 'submitted'
+  OR ${examReports.actualStart} IS NOT NULL OR ${examReports.actualEnd} IS NOT NULL
+  OR ${examReports.signatureFileId} IS NOT NULL
+  OR COALESCE(${examReports.notes}, '') <> '' OR COALESCE(${examReports.checklist}, '{}') NOT IN ('{}', '')
+  OR EXISTS (SELECT 1 FROM attendance a WHERE a.report_id = ${examReports.id}))`;
+
+/** Report status per "sessionId|roomId" (started reports only). */
 export async function listReportStatuses(db: Db): Promise<Map<string, "draft" | "submitted">> {
-  const rows = await db.select({ sessionId: examReports.sessionId, roomId: examReports.roomId, status: examReports.status }).from(examReports);
+  const rows = await db.select({ sessionId: examReports.sessionId, roomId: examReports.roomId, status: examReports.status }).from(examReports).where(reportStarted);
   return new Map(rows.map((r) => [`${r.sessionId}|${r.roomId}`, r.status]));
 }
 
@@ -276,6 +286,27 @@ export async function submitReport(db: Db, reportId: number, supervisorId: numbe
   const [after] = await db.select({ status: examReports.status, submittedAt: examReports.submittedAt }).from(examReports).where(eq(examReports.id, reportId));
   if (after.status !== "submitted") return submitReport(db, reportId, supervisorId); // changed meanwhile: check again
   return { ok: true, submittedAt: after.submittedAt! };
+}
+
+/**
+ * The invigilator throws away an unfinished report: times, attendance,
+ * checklist, notes and signature are erased and the duty is "Not started"
+ * again. The version goes up, so a form still open on another device reloads.
+ */
+export async function discardDraft(db: Db, reportId: number, supervisorId: number): Promise<{ ok: true } | { ok: false; locked: true }> {
+  await assertOwner(db, reportId, supervisorId);
+  return db.transaction(async (tx) => {
+    const [r] = await tx.select({ status: examReports.status, sig: examReports.signatureFileId }).from(examReports).where(eq(examReports.id, reportId));
+    if (!r || r.status !== "draft") return { ok: false, locked: true } as const;
+    const [res] = await tx
+      .update(examReports)
+      .set({ actualStart: null, actualEnd: null, checklist: null, notes: null, signatureFileId: null, lastSaveId: null, version: sql`${examReports.version} + 1` })
+      .where(and(eq(examReports.id, reportId), eq(examReports.status, "draft")));
+    if (res.affectedRows === 0) return { ok: false, locked: true } as const;
+    await tx.delete(attendance).where(eq(attendance.reportId, reportId));
+    if (r.sig) await deleteFile(tx, r.sig);
+    return { ok: true } as const;
+  });
 }
 
 /** Admin: return a submitted report to draft (it follows the live participant list again). */

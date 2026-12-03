@@ -21,7 +21,7 @@ $dump = "C:\Program Files\MariaDB 13.1\bin\mariadb-dump.exe"
 if (-not (Test-Path $dump)) { throw "mariadb-dump not found at $dump" }
 
 $tables = "exam_periods", "exam_days", "sessions", "subjects", "rooms", "students", "supervisors",
-  "timetable_entries", "supervisor_assignments", "exam_rules", "pointers", "settings"
+  "timetable_entries", "supervisor_assignments", "corridor_duties", "exam_rules", "pointers", "settings"
 $out = Join-Path $root "db\ease-data.sql"
 $tmp = "$out.part"
 

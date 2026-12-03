@@ -72,7 +72,8 @@ describe("absence recap", () => {
     const w2 = await makeReportWorld();
     await getOrCreateDraft(db, w2.sessionId, w2.roomId, w2.fa); // opened, nobody marked
     const ov = await absenceOverview(db);
-    expect(ov[0]).toMatchObject({ registered: 5, present: 0, absent: 0, notMarked: 5, drafts: 1, submitted: 0 });
+    // only opened: not a draft yet
+    expect(ov[0]).toMatchObject({ registered: 5, present: 0, absent: 0, notMarked: 5, drafts: 0, submitted: 0 });
   });
 
   test("the CSV export has one row per absent student", async () => {

@@ -61,7 +61,7 @@ const TONE: Record<Tone, string> = {
 };
 
 export function Chip({ tone = "grey", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold", TONE[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap", TONE[tone], className)}>{children}</span>;
 }
 
 export function StatCard({ label, value, hint, tone = "blue" }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "blue" | "red" | "green" | "amber" }) {

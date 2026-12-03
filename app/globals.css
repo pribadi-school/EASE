@@ -17,6 +17,9 @@
   --color-line: #e3e8ef;
   --color-surface: #ffffff;
   --color-canvas: #f5f7fa;
+  /* Corridor duty: its own colour so it is never mistaken for a room duty. */
+  --color-corridor: #8a5a12;
+  --color-corridor-tint: #f8efe0;
 }
 
 @theme inline {
@@ -35,6 +38,8 @@
   --color-line: var(--color-line);
   --color-surface: var(--color-surface);
   --color-canvas: var(--color-canvas);
+  --color-corridor: var(--color-corridor);
+  --color-corridor-tint: var(--color-corridor-tint);
   --font-sans: var(--font-jakarta), Arial, Helvetica, sans-serif;
   --radius-card: 14px;
 }
@@ -47,6 +52,25 @@ body {
 
 body {
   font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
+}
+
+/* The one animated moment: a soft pulse on the "now" marker of a duty in progress. */
+@keyframes ease-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(198 40 40 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(198 40 40 / 0);
+  }
+}
+.live-dot {
+  animation: ease-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
 }
 
 @media print {

@@ -1,45 +1,80 @@
 import { requireStudent } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { getStudentHome } from "@/lib/db/repos/student-portal";
-import { todayInJakarta } from "@/lib/domain/time";
-import { Card, Chip } from "@/components/ui";
+import { pickNext } from "@/lib/domain/schedule";
+import { clockInJakarta, todayInJakarta } from "@/lib/domain/time";
+import { Card, cn } from "@/components/ui";
+import { DayGroup, DoorSign, TimeColumn } from "@/components/schedule";
 import { dayLabel } from "@/lib/format";
 
 export default async function StudentTimetable() {
   const u = await requireStudent();
   const h = await getStudentHome(getDb(), u.studentId);
   const today = todayInJakarta();
+  const now = clockInJakarta(new Date());
   const dates = [...new Set(h.timetable.map((e) => e.date))];
+  const next = pickNext(h.timetable, today, now);
+  const side = h.room.gender === "PUTRI" ? "Putri" : "Putra";
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">Your exam timetable</h1>
+        <h1 className="text-2xl font-extrabold text-navy">Your exam timetable</h1>
         <p className="text-sm text-muted">
-          Grade {h.student.grade} · Class {h.student.className} · Room {h.room.number} ({h.room.gender === "PUTRI" ? "Putri" : "Putra"}) all week
+          Grade {h.student.grade}, class {h.student.className}. Your exams are all in room {h.room.number} ({side}) the whole week.
         </p>
       </div>
-      {dates.map((date) => (
-        <Card key={date} title={dayLabel(date)} action={date === today ? <Chip tone="blue">Today</Chip> : undefined}>
-          <ul className="space-y-2">
+
+      {next ? (
+        <DoorSign
+          state={next.state}
+          noun="exam"
+          number={h.room.number}
+          caption={side}
+          time={`${next.item.start}–${next.item.end}`}
+          when={`${dayLabel(next.item.date)}, session ${next.item.session}`}
+          details={<span className="text-lg font-bold text-white">{next.item.subject}</span>}
+        />
+      ) : (
+        dates.length > 0 && (
+          <Card>
+            <p className="text-sm text-muted">Your exams for this week are finished. Well done!</p>
+          </Card>
+        )
+      )}
+
+      <div className="space-y-4">
+        {dates.map((date) => (
+          <DayGroup key={date} date={date} today={date === today}>
             {h.timetable
               .filter((e) => e.date === date)
-              .map((e) => (
-                <li key={e.session} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2.5">
-                  <div>
-                    <p className="text-xs font-semibold text-muted">Session {e.session}</p>
-                    <p className="font-bold">{e.subject}</p>
+              .map((e) => {
+                const isNext = next?.item === e;
+                return (
+                  <div
+                    key={e.session}
+                    className={cn(
+                      "flex items-stretch gap-3 rounded-2xl bg-surface p-3 ring-1 ring-line",
+                      isNext && "ring-2 ring-accent",
+                      (date < today || (date === today && e.end <= now)) && "opacity-60",
+                    )}
+                  >
+                    <TimeColumn start={e.start} end={e.end} />
+                    <span className={cn("w-0.5 shrink-0 rounded-full", isNext ? "bg-accent" : "bg-primary/70")} aria-hidden />
+                    <div className="min-w-0 flex-1 self-center">
+                      <p className="text-base leading-tight font-bold">{e.subject}</p>
+                      <p className="text-xs text-muted">Session {e.session}</p>
+                    </div>
                   </div>
-                  <p className="text-sm font-semibold text-primary">
-                    {e.start}–{e.end}
-                  </p>
-                </li>
-              ))}
-          </ul>
-        </Card>
-      ))}
+                );
+              })}
+          </DayGroup>
+        ))}
+      </div>
+
       {dates.length === 0 && (
         <Card>
-          <p className="text-sm text-muted">No exams are scheduled for your grade yet.</p>
+          <p className="text-sm text-muted">No exams are scheduled for your grade yet. Check again later.</p>
         </Card>
       )}
     </div>

@@ -19,7 +19,11 @@ describe.skipIf(!existsSync(SEED_DIR))("submission dashboard on the real data", 
     const a = await loadAssignments(db);
     const duty = (room: number) => a.find((x) => x.date === "2026-12-09" && x.session === 1 && x.roomNumber === room)!;
     const d2 = duty(2);
-    await getOrCreateDraft(db, d2.sessionId, d2.roomId, d2.supervisorId);
+    // Room 2 has a started draft (a start time filled in); room 4 was only opened, so it is still "not started".
+    const r2 = await getOrCreateDraft(db, d2.sessionId, d2.roomId, d2.supervisorId);
+    await saveDraft(db, r2.id, d2.supervisorId, { actualStart: "08:05", actualEnd: null, attendance: {}, checklist: {}, notes: "", hasSignature: false }, r2.version);
+    const d4 = duty(4);
+    await getOrCreateDraft(db, d4.sessionId, d4.roomId, d4.supervisorId);
     const d3 = duty(3);
     const r3 = await getOrCreateDraft(db, d3.sessionId, d3.roomId, d3.supervisorId);
     const nis = r3.participants.flatMap((g) => g.students.map((s) => s.nis));
