@@ -12,7 +12,7 @@ import { changePasswordAction, saveDatesAction, saveSettingsAction, shiftWeekAct
 const FIELDS: { key: string; label: string; hint?: string }[] = [
   { key: "exam_officer_name", label: "Exam Officer / Head of EASE", hint: "Printed in the left signature block of both PDFs, e.g. “Muhammad Dhzuhri Agistian, S.Pd.”" },
   { key: "exam_officer_title", label: "Signature title", hint: "Line above the name, e.g. “Exam Officer / Kepala EASE”" },
-  { key: "exam_period_name", label: "Exam period", hint: "e.g. A-EASE 1" },
+  { key: "exam_period_name", label: "Exam period", hint: "e.g. EASE 1. Shown on every page, the exam card and the PDFs" },
   { key: "semester", label: "Semester" },
   { key: "academic_year", label: "Academic year", hint: "e.g. 2026/2027" },
   { key: "wordmark_small", label: "Letterhead: small line beside the logo", hint: "e.g. SD-SMP-SMA" },

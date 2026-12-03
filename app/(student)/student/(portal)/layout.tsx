@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireStudent } from "@/lib/auth/guards";
+import { getDb } from "@/lib/db/client";
+import { getSettings } from "@/lib/db/repos/settings";
 import { logoutStudent } from "@/app/logout/actions";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ const NAV = [
 
 export default async function StudentLayout({ children }: { children: ReactNode }) {
   const u = await requireStudent();
+  const s = await getSettings(getDb());
   return (
     <div className="min-h-dvh pb-20">
       <header className="no-print sticky top-0 z-30 bg-primary text-white">
@@ -22,7 +25,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
           <Image src="/logo-pribadi.jpg" alt="" width={32} height={32} className="rounded-lg bg-white p-0.5" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-bold">{u.name}</p>
-            <p className="text-[11px] opacity-85">Student · A-EASE 1</p>
+            <p className="text-[11px] opacity-85">Student · {s.exam_period_name}</p>
           </div>
           <form action={logoutStudent}>
             <button className="rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:bg-white/15">Sign out</button>
