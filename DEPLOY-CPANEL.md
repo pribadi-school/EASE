@@ -90,7 +90,7 @@ The tables are empty now. The data prepared on the exam officer's PC (students w
 2. cPanel → **phpMyAdmin** → click the database `cpuser_ease` on the left → **Import** → choose `ease-data.sql` → **Import**.
 3. Delete `ease-data.sql` from the PC afterwards: it contains student names and emails.
 
-Import it only into the fresh, empty database: importing twice fails with "Duplicate entry". (Alternatively import everything through *Admin → Import* with the original spreadsheets.)
+The file **replaces** the data in those tables (students, rooms, timetable, supervisors, roster, exam information, pointers, settings), so importing it again later is safe and simply overwrites them. Do that only before exam week: exam reports and attendance aren't in the file and would no longer match. (Alternatively import everything through *Admin → Import* with the original spreadsheets.)
 
 Check in the app: *Participants* shows 229 students, *Duty roster* is filled, *Settings* shows the Exam Officer.
 

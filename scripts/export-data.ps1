@@ -37,9 +37,13 @@ try {
 }
 
 $utf8 = New-Object Text.UTF8Encoding $false
+# Empty the same tables first, so the import gives exactly this data even if the server
+# already has some rows (defaults, an earlier import) instead of failing with "Duplicate entry".
+$clear = ($tables | ForEach-Object { "DELETE FROM ``$_``;" }) -join "`n"
 $header = "-- EASE data export ($(Get-Date -Format 'yyyy-MM-dd HH:mm')). Import into the school database AFTER its tables exist (db:migrate).`n" +
+  "-- It REPLACES these tables: $($tables -join ', '). Import it before exam week starts (it does not touch reports or attendance).`n" +
   "-- Contains real student data: don't share it, delete it after the import.`n" +
-  "SET NAMES utf8mb4;`nSET FOREIGN_KEY_CHECKS = 0;`n"
+  "SET NAMES utf8mb4;`nSET FOREIGN_KEY_CHECKS = 0;`n$clear`n"
 $body = [IO.File]::ReadAllText($tmp, $utf8)
 [IO.File]::WriteAllText($out, $header + $body + "`nSET FOREIGN_KEY_CHECKS = 1;`n", $utf8)
 Remove-Item $tmp
