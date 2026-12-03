@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "../client";
 import { examDays, examPeriods, rooms, sessions, students, subjects, supervisors, timetableEntries } from "../schema";
 import { subjectLevel } from "@/lib/domain/subjects";
@@ -43,7 +43,8 @@ export async function upsertStudents(tx: Tx | Db, roomIds: Map<number, number>, 
       const [owner] = await tx.select({ nis: students.nis }).from(students).where(eq(students.email, email));
       if (owner && owner.nis !== s.nis) throw new Error(`The email ${email} already belongs to NIS ${owner.nis}, so it can't be given to NIS ${s.nis}.`);
     }
-    const base = { name: s.name, level: s.level, grade: s.grade, className: s.className, roomId };
+    // deletedAt: null brings back a student who was deleted but kept for their records.
+    const base = { name: s.name, level: s.level, grade: s.grade, className: s.className, roomId, deletedAt: null };
     const [existing] = await tx.select({ id: students.id }).from(students).where(eq(students.nis, s.nis));
     if (existing) await tx.update(students).set(email ? { ...base, email } : base).where(eq(students.id, existing.id));
     else await tx.insert(students).values({ nis: s.nis, ...base, email });
@@ -53,6 +54,8 @@ export async function upsertStudents(tx: Tx | Db, roomIds: Map<number, number>, 
 export async function upsertSupervisors(tx: Tx | Db, list: SupervisorRow[]): Promise<void> {
   for (const s of list) {
     await tx.insert(supervisors).values({ name: s.name, gender: s.gender }).onDuplicateKeyUpdate({ set: { gender: s.gender } });
+    // An invigilator on the list who was deleted (kept for their reports) is back.
+    await tx.update(supervisors).set({ isActive: true, deletedAt: null }).where(and(eq(supervisors.name, s.name), isNotNull(supervisors.deletedAt)));
   }
 }
 

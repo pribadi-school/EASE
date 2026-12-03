@@ -24,6 +24,6 @@ export async function deleteSubjectAction(fd: FormData) {
   const res = await deleteSubject(getDb(), id);
   if (!res.ok) backWith("/admin/subjects", "err", res.reason);
   await logAudit({ actorRole: "admin", actorId: null, action: "subject.delete", entity: "subject", entityId: id });
-  revalidatePath("/admin/subjects");
-  backWith("/admin/subjects", "msg", "Subject deleted");
+  revalidatePath("/", "layout");
+  backWith("/admin/subjects", "msg", `Subject deleted${res.timetable ? `, with ${res.timetable} timetable entr${res.timetable === 1 ? "y" : "ies"}` : ""}, its exam information and pointer link.`);
 }

@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, isNull } from "drizzle-orm";
 import type { Db } from "../client";
 import { examDays, rooms, sessions, students, subjects, supervisors, timetableEntries } from "../schema";
 import { hhmm } from "@/lib/domain/time";
@@ -16,8 +16,8 @@ export interface DomainData {
 export async function loadDomain(db: Db): Promise<DomainData> {
   const roomRows = await db.select().from(rooms).orderBy(asc(rooms.number));
   const roomNo = new Map(roomRows.map((r) => [r.id, r.number]));
-  const studentRows = await db.select().from(students).orderBy(asc(students.className), asc(students.name));
-  const supRows = await db.select().from(supervisors).orderBy(asc(supervisors.name));
+  const studentRows = await db.select().from(students).where(isNull(students.deletedAt)).orderBy(asc(students.className), asc(students.name));
+  const supRows = await db.select().from(supervisors).where(isNull(supervisors.deletedAt)).orderBy(asc(supervisors.name));
   const sessionRows = await db
     .select({ id: sessions.id, date: examDays.date, number: sessions.number, defaultStart: sessions.defaultStart, defaultEnd: sessions.defaultEnd })
     .from(sessions)

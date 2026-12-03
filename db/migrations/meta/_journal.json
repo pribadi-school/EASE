@@ -29,6 +29,13 @@
       "when": 1796283333690,
       "tag": "0003_corridor_duties",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796313177833,
+      "tag": "0004_archive_deleted",
+      "breakpoints": true
     }
   ]
 }

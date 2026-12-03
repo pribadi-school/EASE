@@ -1,4 +1,4 @@
-import { eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../client";
 import { students } from "../schema";
 import { planStudentImport } from "@/lib/import/plan";
@@ -84,7 +84,7 @@ export async function applyTimetableImport(db: Db, periodId: number, list: Timet
 
 /** Every student with the fields the email import matches on. */
 export async function studentsForEmailMatch(db: Db): Promise<StudentRef[]> {
-  return db.select({ id: students.id, nis: students.nis, name: students.name, className: students.className, email: students.email }).from(students);
+  return db.select({ id: students.id, nis: students.nis, name: students.name, className: students.className, email: students.email }).from(students).where(isNull(students.deletedAt));
 }
 
 /**

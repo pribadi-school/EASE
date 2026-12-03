@@ -28,8 +28,12 @@ export async function deleteStudentAction(fd: FormData) {
   await requireAdmin();
   const id = num(fd, "id");
   const res = await deleteStudent(getDb(), id);
-  if (!res.ok) backWith("/admin/participants", "err", "This student already has attendance or a report, so they can't be deleted.");
+  if (!res.ok) backWith("/admin/participants", "err", "That participant no longer exists.");
   await logAudit({ actorRole: "admin", actorId: null, action: "student.delete", entity: "student", entityId: id });
-  revalidatePath("/admin/participants");
-  backWith("/admin/participants", "msg", "Participant deleted");
+  revalidatePath("/", "layout");
+  backWith(
+    "/admin/participants",
+    "msg",
+    res.archived ? "Participant deleted. Their attendance in submitted reports and any cheating report they sent are kept as records." : "Participant deleted.",
+  );
 }

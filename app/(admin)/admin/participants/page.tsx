@@ -116,7 +116,9 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
                       </Link>
                       <form action={deleteStudentAction}>
                         <input type="hidden" name="id" value={s.id} />
-                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?`}>
+                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?
+
+They are removed from the participant list, their room and the student sign-in. Their attendance in submitted reports is kept as a record.`}>
                           Delete
                         </ConfirmButton>
                       </form>

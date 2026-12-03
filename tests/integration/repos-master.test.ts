@@ -24,15 +24,16 @@ async function setup() {
 describe("master data repos", () => {
   beforeEach(resetDb);
 
-  test("a student with attendance can't be deleted and stays in the database", async () => {
+  test("a student marked only in an unsubmitted report is deleted; the mark goes with them", async () => {
     const ids = await setup();
-    expect(await deleteStudent(testDb(), ids.a)).toEqual({ ok: false, reason: "HAS_ATTENDANCE" });
-    expect(await testDb().select().from(s.students).where(eq(s.students.id, ids.a))).toHaveLength(1);
+    expect(await deleteStudent(testDb(), ids.a)).toEqual({ ok: true, archived: false });
+    expect(await testDb().select().from(s.students).where(eq(s.students.id, ids.a))).toHaveLength(0);
+    expect(await testDb().select().from(s.attendance)).toHaveLength(0);
   });
 
   test("a student without attendance can be deleted", async () => {
     const ids = await setup();
-    expect(await deleteStudent(testDb(), ids.b)).toEqual({ ok: true });
+    expect(await deleteStudent(testDb(), ids.b)).toEqual({ ok: true, archived: false });
   });
 
   test("re-importing without a student who has attendance keeps them and their attendance", async () => {
@@ -47,9 +48,11 @@ describe("master data repos", () => {
     expect(await testDb().select().from(s.attendance)).toHaveLength(1);
   });
 
-  test("a supervisor with duties can't be deleted", async () => {
+  test("an invigilator with a started report is deleted from the lists but kept for that report", async () => {
     const ids = await setup();
-    expect(await deleteSupervisor(testDb(), ids.sup)).toEqual({ ok: false, reason: "HAS_DUTIES" });
+    expect(await deleteSupervisor(testDb(), ids.sup)).toEqual({ ok: true, removedDuties: 0, keptReports: 1 });
+    const [row] = await testDb().select().from(s.supervisors).where(eq(s.supervisors.id, ids.sup));
+    expect(row).toMatchObject({ isActive: false, deletedAt: expect.any(String) });
   });
 });
 

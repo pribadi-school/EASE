@@ -264,6 +264,8 @@ CREATE TABLE `corridor_duties` (
 
 ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_session_id_sessions_id_fk` FOREIGN KEY (`session_id`) REFERENCES `sessions`(`id`) ON DELETE no action ON UPDATE no action;
 ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_supervisor_id_supervisors_id_fk` FOREIGN KEY (`supervisor_id`) REFERENCES `supervisors`(`id`) ON DELETE no action ON UPDATE no action;
+ALTER TABLE `students` ADD `deleted_at` datetime;
+ALTER TABLE `supervisors` ADD `deleted_at` datetime;
 
 SET FOREIGN_KEY_CHECKS = 1;
 

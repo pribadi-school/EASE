@@ -26,8 +26,12 @@ export async function deleteSupervisorAction(fd: FormData) {
   await requireAdmin();
   const id = num(fd, "id");
   const res = await deleteSupervisor(getDb(), id);
-  if (!res.ok) backWith("/admin/invigilators", "err", "This invigilator has duties or reports. Untick “Active” instead so they no longer appear at sign-in.");
+  if (!res.ok) backWith("/admin/invigilators", "err", "That invigilator no longer exists.");
   await logAudit({ actorRole: "admin", actorId: null, action: "supervisor.delete", entity: "supervisor", entityId: id });
-  revalidatePath("/admin/invigilators");
-  backWith("/admin/invigilators", "msg", "Invigilator deleted");
+  revalidatePath("/", "layout");
+  const parts = [
+    res.removedDuties ? `${res.removedDuties} dut${res.removedDuties === 1 ? "y" : "ies"} removed from the roster (those rooms now need another invigilator)` : null,
+    res.keptReports ? `${res.keptReports} exam report${res.keptReports === 1 ? "" : "s"} kept as records` : null,
+  ].filter(Boolean);
+  backWith("/admin/invigilators", "msg", `Invigilator deleted${parts.length ? `: ${parts.join("; ")}` : ""}.`);
 }

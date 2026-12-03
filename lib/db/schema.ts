@@ -69,6 +69,8 @@ export const students = mysqlTable(
     grade: tinyint("grade").notNull(),
     className: varchar("class_name", { length: 10 }).notNull(),
     roomId: int("room_id").references(() => rooms.id),
+    /** Set when the admin deletes a student who has attendance or cheating reports: hidden everywhere, kept for those records. */
+    deletedAt: datetime("deleted_at", { mode: "string" }),
     ...stamps(),
   },
   (t) => [uniqueIndex("students_nis").on(t.nis), uniqueIndex("students_email").on(t.email), index("students_room").on(t.roomId)],
@@ -81,6 +83,8 @@ export const supervisors = mysqlTable(
     name: varchar("name", { length: 150 }).notNull(),
     gender: mysqlEnum("gender", ["F", "M"]).notNull(),
     isActive: boolean("is_active").notNull().default(true),
+    /** Set when the admin deletes an invigilator who has exam reports: hidden everywhere, kept for those reports. */
+    deletedAt: datetime("deleted_at", { mode: "string" }),
     ...stamps(),
   },
   (t) => [uniqueIndex("supervisors_name").on(t.name)],

@@ -23,7 +23,7 @@ export default async function ReportView({ params, searchParams }: { params: Pro
   const db = getDb();
   const r = await getReport(db, id).catch(() => null);
   if (!r) notFound();
-  const [audit, sups] = await Promise.all([auditFor(db, "exam_report", id), listSupervisors(db)]);
+  const [audit, sups] = await Promise.all([auditFor(db, "exam_report", id), listSupervisors(db, { includeDeleted: true })]);
   const supName = new Map(sups.map((x) => [x.id, x.name]));
   const who = (role: string, actorId: number | null) => (role === "supervisor" && actorId ? (supName.get(actorId) ?? "invigilator") : role === "admin" ? "Exam officer" : role);
   const students = r.participants.flatMap((g) => g.students);

@@ -32,14 +32,20 @@ export async function saveSubject(db: Db, input: { id?: number; name: string; le
   }
 }
 
-export async function deleteSubject(db: Db, id: number) {
-  const counts = await Promise.all([
-    db.select({ n: sql<number>`COUNT(*)` }).from(timetableEntries).where(eq(timetableEntries.subjectId, id)),
-    db.select({ n: sql<number>`COUNT(*)` }).from(cheatingReports).where(eq(cheatingReports.subjectId, id)),
-  ]);
-  if (counts.some(([c]) => Number(c.n) > 0)) return { ok: false as const, reason: "This subject is on the timetable. Remove it there first." };
-  await db.delete(examRules).where(eq(examRules.subjectId, id));
-  await db.delete(pointers).where(eq(pointers.subjectId, id));
-  await db.delete(subjects).where(eq(subjects.id, id));
-  return { ok: true as const };
+/**
+ * Deletes a subject with everything attached: its timetable entries, exam
+ * information and pointer link. Cheating reports that named it stay (without
+ * the subject); submitted exam reports keep their frozen participant list.
+ */
+export async function deleteSubject(db: Db, id: number): Promise<{ ok: true; timetable: number } | { ok: false; reason: string }> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx.select({ id: subjects.id }).from(subjects).where(eq(subjects.id, id));
+    if (!row) return { ok: false as const, reason: "That subject no longer exists." };
+    const [tt] = await tx.delete(timetableEntries).where(eq(timetableEntries.subjectId, id));
+    await tx.delete(examRules).where(eq(examRules.subjectId, id));
+    await tx.delete(pointers).where(eq(pointers.subjectId, id));
+    await tx.update(cheatingReports).set({ subjectId: null }).where(eq(cheatingReports.subjectId, id));
+    await tx.delete(subjects).where(eq(subjects.id, id));
+    return { ok: true as const, timetable: tt.affectedRows };
+  });
 }

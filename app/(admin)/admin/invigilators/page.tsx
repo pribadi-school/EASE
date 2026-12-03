@@ -82,7 +82,9 @@ export default async function SupervisorsPage({ searchParams }: { searchParams: 
                       </Link>
                       <form action={deleteSupervisorAction}>
                         <input type="hidden" name="id" value={s.id} />
-                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?`}>
+                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?
+
+Their room and corridor duties are removed from the roster (those rooms will need another invigilator). Exam reports they already wrote are kept as records.`}>
                           Delete
                         </ConfirmButton>
                       </form>

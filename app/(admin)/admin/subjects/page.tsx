@@ -67,7 +67,9 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                 </Link>
                 <form action={deleteSubjectAction}>
                   <input type="hidden" name="id" value={s.id} />
-                  <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?`}>
+                  <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?
+
+Its timetable entries, exam information and pointer link are deleted too. Reports already submitted don't change.`}>
                     Delete
                   </ConfirmButton>
                 </form>
