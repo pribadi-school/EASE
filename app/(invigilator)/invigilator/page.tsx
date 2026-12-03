@@ -5,7 +5,7 @@ import { dutiesOf } from "@/lib/db/repos/reports";
 import { corridorDutiesOf } from "@/lib/db/repos/corridor";
 import { loadDomain } from "@/lib/db/repos/domain";
 import { participantsFor } from "@/lib/domain/participants";
-import { pickNext } from "@/lib/domain/schedule";
+import { nextHeading, pickNext } from "@/lib/domain/schedule";
 import { clockInJakarta, todayInJakarta } from "@/lib/domain/time";
 import { Card, Chip, cn } from "@/components/ui";
 import { DayGroup, DoorSign, TimeColumn } from "@/components/schedule";
@@ -54,7 +54,7 @@ export default async function InvigilatorSchedule({ searchParams }: { searchPara
       {next ? (
         next.item.kind === "room" ? (
           <DoorSign
-            state={next.state}
+            heading={nextHeading(next)}
             number={next.item.roomNumber}
             caption={next.item.roomHomeroom}
             time={`${next.item.start}–${next.item.end}`}
@@ -69,7 +69,7 @@ export default async function InvigilatorSchedule({ searchParams }: { searchPara
           />
         ) : (
           <DoorSign
-            state={next.state}
+            heading={nextHeading(next)}
             number={null}
             caption={side(next.item.gender)}
             time={`${next.item.start}–${next.item.end}`}

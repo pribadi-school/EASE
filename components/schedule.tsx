@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui";
 import { dayParts } from "@/lib/format";
-import type { NextState } from "@/lib/domain/schedule";
+import type { NextHeading } from "@/lib/domain/schedule";
 
 /** Calendar-style date block; today's is red, like a circled date on a wall calendar. */
 export function DayStamp({ date, today }: { date: string; today?: boolean }) {
@@ -42,16 +42,13 @@ export function DayGroup({ date, today, children }: { date: string; today: boole
   );
 }
 
-const stateLabel = (s: NextState, noun: string) => (s === "now" ? "Happening now" : s === "today" ? `Your next ${noun}, later today` : `Your next ${noun}`);
 
 /**
  * The first thing on the page: where to be next, with the room number printed
  * big like the sign on the classroom door.
  */
 export function DoorSign(props: {
-  state: NextState;
-  /** what the panel announces: "duty" (invigilators) or "exam" (students) */
-  noun?: string;
+  heading: NextHeading;
   /** big text on the sign: the room number, or null for the corridor */
   number: number | null;
   caption: string;
@@ -62,7 +59,8 @@ export function DoorSign(props: {
   cta?: string;
 }) {
   const corridor = props.number === null;
-  const label = stateLabel(props.state, props.noun ?? "duty");
+  const { title, live } = props.heading;
+  const label = [title, live && "happening now"].filter(Boolean).join(", ") || "Next exam";
   return (
     <section aria-label={label} className="overflow-hidden rounded-[22px] bg-navy text-white shadow-[0_16px_36px_-18px_rgba(31,58,95,0.8)]">
       <div className="flex gap-4 p-4 sm:gap-6 sm:p-6">
@@ -88,11 +86,25 @@ export function DoorSign(props: {
           <span className={cn("mt-1 text-xs font-bold", corridor ? "text-corridor" : "text-accent")}>{props.caption}</span>
         </div>
         <div className="min-w-0 flex-1 self-center">
-          <p className="flex items-center gap-2 text-sm font-semibold text-white/80">
-            {props.state === "now" && <span className="live-dot size-2.5 rounded-full bg-accent" aria-hidden />}
-            {label}
-          </p>
-          <p className="mt-1 text-[28px] leading-tight font-extrabold tabular-nums sm:text-4xl">{props.time}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            {title && (
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1 text-sm font-extrabold",
+                  title === "Today's exam" ? "bg-accent text-white shadow-[0_4px_14px_-4px_rgba(198,40,40,0.9)]" : "bg-white/15 text-white",
+                )}
+              >
+                {title}
+              </span>
+            )}
+            {live && (
+              <span className="flex items-center gap-2 text-sm font-semibold text-white/85">
+                <span className="live-dot size-2.5 rounded-full bg-accent" aria-hidden />
+                Happening now
+              </span>
+            )}
+          </div>
+          <p className="mt-2 text-[28px] leading-tight font-extrabold tabular-nums sm:text-4xl">{props.time}</p>
           <p className="text-sm text-white/80">{props.when}</p>
           {props.details && <div className="mt-2 text-sm text-white/90">{props.details}</div>}
           {props.href && (

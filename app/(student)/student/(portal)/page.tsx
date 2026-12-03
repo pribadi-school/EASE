@@ -1,7 +1,7 @@
 import { requireStudent } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { getStudentHome } from "@/lib/db/repos/student-portal";
-import { pickNext } from "@/lib/domain/schedule";
+import { nextHeading, pickNext } from "@/lib/domain/schedule";
 import { clockInJakarta, todayInJakarta } from "@/lib/domain/time";
 import { Card, cn } from "@/components/ui";
 import { DayGroup, DoorSign, TimeColumn } from "@/components/schedule";
@@ -27,8 +27,7 @@ export default async function StudentTimetable() {
 
       {next ? (
         <DoorSign
-          state={next.state}
-          noun="exam"
+          heading={nextHeading(next)}
           number={h.room.number}
           caption={side}
           time={`${next.item.start}–${next.item.end}`}
