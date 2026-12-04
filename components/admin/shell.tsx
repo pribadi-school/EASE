@@ -74,13 +74,14 @@ export function AdminShell({ children, signOut, periodLabel }: { children: React
         <div className="mt-auto border-t border-line pt-3">{signOut}</div>
       </aside>
 
-      <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden">
-        {brand}
-        <button aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-lg p-2 text-ink hover:bg-canvas">
+      {/* Phone and tablet: the menu button on the left, on the same side the menu slides in from. */}
+      <header className="no-print sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-surface/95 px-2 py-2.5 backdrop-blur sm:px-3 lg:hidden">
+        <button aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="rounded-lg p-2 text-ink hover:bg-canvas">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
+        {brand}
       </header>
 
       {open && (
