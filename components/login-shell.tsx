@@ -75,7 +75,6 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
             </div>
             {children}
           </div>
-          <p className="mt-5 text-center text-xs text-muted">Exam Officer · Head of EASE, {s.school_name.replace(/\b(\w)(\w*)/g, (_, a: string, b: string) => a + b.toLowerCase())}</p>
         </div>
       </section>
     </main>
