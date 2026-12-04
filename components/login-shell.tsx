@@ -8,23 +8,10 @@ import { ExamDoodles, ExamSheetArt, LoginIcon } from "@/components/login/art";
 
 type Audience = "student" | "staff";
 
-const FEATURES: Record<Audience, { label: string; text: string; icon: "calendar" | "card" | "book" | "clipboard" | "list"; bar: string }[]> = {
-  student: [
-    { label: "Timetable", text: "Your exams and your room", icon: "calendar", bar: "bg-primary-light" },
-    { label: "Exam card", text: "Show it at the door", icon: "card", bar: "bg-accent" },
-    { label: "Pointers", text: "Study guides per subject", icon: "book", bar: "bg-[#f6c443]" },
-  ],
-  staff: [
-    { label: "My schedule", text: "Rooms and corridor duty", icon: "calendar", bar: "bg-primary-light" },
-    { label: "Exam report", text: "Attendance and signature", icon: "clipboard", bar: "bg-accent" },
-    { label: "Exam info", text: "Codes and rules per subject", icon: "list", bar: "bg-[#f6c443]" },
-  ],
-};
-
 /**
  * Sign-in page frame shared by the staff page and the student page: a blue
  * banner with exam doodles (the left half on a wide screen, the top on a
- * phone) and the sign-in card in the sticker style of the banner's cards.
+ * phone) and the sign-in card in a sticker style (navy outline, hard shadow).
  */
 export async function LoginShell({ title, subtitle, children, audience = "student" }: { title: string; subtitle: string; children: ReactNode; audience?: Audience }) {
   const db = getDb();
@@ -37,8 +24,8 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
       <section className="relative isolate overflow-hidden bg-primary px-5 pt-6 pb-10 text-white sm:px-8 lg:flex lg:min-h-dvh lg:flex-col lg:justify-between lg:p-10 xl:p-12">
         <ExamDoodles className="absolute inset-0 -z-10 text-white/[0.09]" />
         <div className="absolute -right-24 -bottom-28 -z-10 size-80 rounded-full bg-primary-light/35" aria-hidden />
-        <div className="absolute right-20 -bottom-12 -z-10 hidden size-40 rounded-full border-[14px] border-accent/70 lg:block" aria-hidden />
-        <ExamSheetArt className="pointer-events-none absolute top-8 right-8 hidden w-56 rotate-3 lg:block xl:top-10 xl:right-12 xl:w-72" />
+        <div className="absolute -right-6 -bottom-20 -z-10 hidden size-40 rounded-full border-[14px] border-accent/70 lg:block" aria-hidden />
+        <ExamSheetArt className="pointer-events-none absolute top-24 right-8 hidden w-56 rotate-3 lg:block xl:top-28 xl:right-12 xl:w-72" />
 
         <div className="flex items-center gap-3">
           <Image src="/logo-pribadi.png" alt="Pribadi logo" width={52} height={52} priority className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
@@ -68,24 +55,6 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
               Pribadi Bilingual Boarding School, Depok
             </span>
           </div>
-        </div>
-
-        <div className="relative mt-7 lg:mt-0">
-
-          <ul className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:max-w-xl">
-            {FEATURES[audience].map((f) => (
-              <li key={f.label} className="relative rounded-xl border-2 border-navy bg-white text-ink shadow-[4px_4px_0_#1f3a5f]">
-                <span className={`block h-2 rounded-t-[10px] ${f.bar}`} aria-hidden />
-                <span className="absolute -top-3.5 right-2 grid size-8 place-items-center rounded-lg border-2 border-navy bg-white text-primary shadow-[2px_2px_0_#1f3a5f]">
-                  <LoginIcon name={f.icon} className="size-4" />
-                </span>
-                <div className="px-2.5 pt-2 pb-2.5 sm:px-3">
-                  <p className="text-[13px] leading-tight font-extrabold text-navy sm:text-[15px]">{f.label}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted sm:text-xs">{f.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
