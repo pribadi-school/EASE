@@ -45,7 +45,7 @@ export default async function InvigilatorSchedule({ searchParams }: { searchPara
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">My schedule</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">My schedule</h1>
         <p className="text-sm text-muted">
           {rooms.length} room {rooms.length === 1 ? "duty" : "duties"} and {hall.length} corridor {hall.length === 1 ? "duty" : "duties"} this week.
         </p>
@@ -116,7 +116,7 @@ export default async function InvigilatorSchedule({ searchParams }: { searchPara
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
         <section className={cn("min-w-0 space-y-4", view !== "rooms" && "hidden lg:block")} aria-labelledby="rooms-h">
           <div className="hidden border-b-2 border-primary pb-2 lg:block">
-            <h2 id="rooms-h" className="text-lg font-extrabold text-navy">
+            <h2 id="rooms-h" className="text-lg font-bold text-ink">
               Invigilating <span className="text-muted tabular-nums">({rooms.length})</span>
             </h2>
             <p className="text-xs text-muted">Inside the exam room. Open the exam report from here.</p>
@@ -190,7 +190,7 @@ export default async function InvigilatorSchedule({ searchParams }: { searchPara
         <ul className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-4">
           {d.rooms.map((r) => (
             <li key={r.id} className="flex items-center gap-3 rounded-xl bg-canvas px-3 py-2">
-              <span className="text-2xl font-extrabold text-navy tabular-nums">{r.number}</span>
+              <span className="text-2xl font-extrabold text-primary tabular-nums">{r.number}</span>
               <span className="leading-tight">
                 <span className="block font-semibold">{r.homeroomClass}</span>
                 <span className="text-xs text-muted">

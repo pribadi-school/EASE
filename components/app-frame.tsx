@@ -22,8 +22,8 @@ function useActive(items: NavItem[]) {
 }
 
 /**
- * Page frame for the invigilator and student pages: navy header with the
- * school's red band under it, tabs in the header on a wide screen and a
+ * Page frame for the invigilator and student pages: a header in the school blue of the
+ * sign-in page, tabs in the header on a wide screen and a
  * bottom bar on a phone.
  */
 export function AppFrame(props: { name: string; role: string; nav: NavItem[]; signOut: ReactNode; width?: "md" | "lg"; children: ReactNode }) {
@@ -31,7 +31,7 @@ export function AppFrame(props: { name: string; role: string; nav: NavItem[]; si
   const max = props.width === "lg" ? "max-w-5xl" : "max-w-3xl";
   return (
     <div className="min-h-dvh pb-24 lg:pb-10">
-      <header className="no-print sticky top-0 z-30 border-b-[3px] border-accent bg-navy text-white">
+      <header className="no-print sticky top-0 z-30 bg-primary text-white shadow-[0_2px_12px_-4px_rgba(31,111,178,0.5)]">
         <div className={cn("mx-auto flex items-center gap-3 px-4 py-2.5", max)}>
           <Image src="/logo-pribadi.jpg" alt="" width={34} height={34} className="rounded-lg bg-white p-0.5" />
           <div className="min-w-0 flex-1 leading-tight">
@@ -46,7 +46,7 @@ export function AppFrame(props: { name: string; role: string; nav: NavItem[]; si
                 aria-current={active === n.href ? "page" : undefined}
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
-                  active === n.href ? "bg-white text-navy" : "text-white/85 hover:bg-white/10 hover:text-white",
+                  active === n.href ? "bg-white text-primary" : "text-white/85 hover:bg-white/10 hover:text-white",
                 )}
               >
                 {n.label}

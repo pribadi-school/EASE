@@ -15,8 +15,8 @@ export function TimetableTable({ entries, duties }: { entries: TimetableRow[]; d
     <div className="overflow-x-auto rounded-xl border border-line">
       <table className="w-full min-w-[680px] border-collapse text-sm">
         <thead>
-          <tr className="bg-navy text-left text-xs text-white">
-            <th className="sticky left-0 z-10 w-24 bg-navy px-3 py-2 font-bold">Session</th>
+          <tr className="bg-primary text-left text-xs text-white">
+            <th className="sticky left-0 z-10 w-24 bg-primary px-3 py-2 font-bold">Session</th>
             {GRADES.map((g) => (
               <th key={g} className="px-3 py-2 font-bold">
                 Grade {g}

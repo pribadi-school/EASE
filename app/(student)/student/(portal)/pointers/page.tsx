@@ -14,7 +14,7 @@ export default async function StudentPointers() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">Exam pointers</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">Exam pointers</h1>
         <p className="text-sm text-muted">Study guides (kisi-kisi) for your grade&apos;s subjects.</p>
       </div>
       <Card>

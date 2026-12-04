@@ -11,7 +11,7 @@ export function DayStamp({ date, today }: { date: string; today?: boolean }) {
     <div
       className={cn(
         "flex w-14 shrink-0 flex-col items-center self-start rounded-2xl py-2 leading-none",
-        today ? "bg-accent text-white shadow-[0_6px_16px_-6px_rgba(198,40,40,0.6)]" : "bg-surface text-navy ring-1 ring-line",
+        today ? "bg-accent text-white shadow-[0_6px_16px_-6px_rgba(198,40,40,0.6)]" : "bg-surface text-ink ring-1 ring-line",
       )}
     >
       <span className="text-[11px] font-semibold">{p.weekday}</span>
@@ -62,12 +62,15 @@ export function DoorSign(props: {
   const { title, live } = props.heading;
   const label = [title, live && "happening now"].filter(Boolean).join(", ") || "Next exam";
   return (
-    <section aria-label={label} className="overflow-hidden rounded-[22px] bg-navy text-white shadow-[0_16px_36px_-18px_rgba(31,58,95,0.8)]">
-      <div className="flex gap-4 p-4 sm:gap-6 sm:p-6">
+    <section aria-label={label} className="relative overflow-hidden rounded-[22px] bg-primary text-white shadow-[0_16px_36px_-18px_rgba(31,111,178,0.75)]">
+      {/* The same circles as on the sign-in page. */}
+      <div className="pointer-events-none absolute -right-16 -bottom-20 size-56 rounded-full bg-primary-light/40" aria-hidden />
+      <div className="pointer-events-none absolute right-16 -bottom-10 hidden size-28 rounded-full border-[10px] border-accent/70 sm:block" aria-hidden />
+      <div className="relative flex gap-4 p-4 sm:gap-6 sm:p-6">
         <div
           className={cn(
             "flex w-24 shrink-0 flex-col items-center justify-center rounded-2xl py-3 text-center sm:w-32",
-            corridor ? "bg-corridor-tint text-corridor" : "bg-white text-navy",
+            corridor ? "bg-corridor-tint text-corridor" : "bg-white text-primary",
           )}
         >
           {corridor ? (
@@ -98,19 +101,19 @@ export function DoorSign(props: {
               </span>
             )}
             {live && (
-              <span className="flex items-center gap-2 text-sm font-semibold text-white/85">
+              <span className="flex items-center gap-2 text-sm font-semibold text-white">
                 <span className="live-dot size-2.5 rounded-full bg-accent" aria-hidden />
                 Happening now
               </span>
             )}
           </div>
           <p className="mt-2 text-[28px] leading-tight font-extrabold tabular-nums sm:text-4xl">{props.time}</p>
-          <p className="text-sm text-white/80">{props.when}</p>
-          {props.details && <div className="mt-2 text-sm text-white/90">{props.details}</div>}
+          <p className="text-sm text-white/90">{props.when}</p>
+          {props.details && <div className="mt-2 text-sm text-white">{props.details}</div>}
           {props.href && (
             <Link
               href={props.href}
-              className="mt-4 inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-navy transition-colors hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="mt-4 inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-bold text-primary transition-colors hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {props.cta}
             </Link>

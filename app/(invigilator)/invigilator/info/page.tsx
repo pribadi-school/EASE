@@ -29,14 +29,14 @@ export default async function SupervisorExamInfo({ searchParams }: { searchParam
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">Exam information</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">Exam information</h1>
         <p className="text-sm text-muted">{date ? `For your rooms on ${dayLabel(date)}. Please keep exam password codes to yourself.` : "You have no exam rooms, so there is no exam information to show. Corridor duty needs none."}</p>
       </div>
       {dutyDates.length > 1 && (
         <div className="flex gap-1 overflow-x-auto">
           {dutyDates.map((x) => (
             <a key={x} href={`/invigilator/info?day=${x}`} aria-current={x === date ? "page" : undefined}
-              className={`shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold ${x === date ? "bg-navy text-white" : "bg-surface text-muted ring-1 ring-line hover:text-ink"}`}>
+              className={`shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold ${x === date ? "bg-primary text-white" : "bg-surface text-muted ring-1 ring-line hover:text-ink"}`}>
               {dayLabel(x).split(" ").slice(0, 2).join(" ")}
             </a>
           ))}

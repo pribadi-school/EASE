@@ -14,7 +14,7 @@ export default async function ReportCheatingPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">Report cheating</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">Report cheating</h1>
         <p className="text-sm text-muted">Your report goes only to the exam officer. Other students and invigilators won&apos;t see that it came from you.</p>
       </div>
       <CheatingForm

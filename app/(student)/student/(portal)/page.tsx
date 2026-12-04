@@ -19,7 +19,7 @@ export default async function StudentTimetable() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-navy">Your exam timetable</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">Your exam timetable</h1>
         <p className="text-sm text-muted">
           Grade {h.student.grade}, class {h.student.className}. Your exams are all in room {h.room.number} ({side}) the whole week.
         </p>
