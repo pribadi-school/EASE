@@ -13,6 +13,6 @@ export async function updateCheatingAction(fd: FormData) {
   const st = str(fd, "status");
   await updateCheatingReport(getDb(), id, { status: st === "reviewed" || st === "resolved" ? st : "new", adminNotes: str(fd, "adminNotes") });
   await logAudit({ actorRole: "admin", actorId: null, action: "cheating.update", entity: "cheating_report", entityId: id });
-  revalidatePath("/admin/cheating");
+  revalidatePath("/admin", "layout");
   backWith(`/admin/cheating#c${id}`, "msg", "Report updated");
 }

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { resetDb, testDb } from "../helpers/db";
 import { makeReportWorld, TINY_PNG } from "../helpers/report-world";
 import * as s from "@/lib/db/schema";
-import { createCheatingReport, listCheatingReports, updateCheatingReport } from "@/lib/db/repos/cheating";
+import { countNewCheatingReports, createCheatingReport, listCheatingReports, updateCheatingReport } from "@/lib/db/repos/cheating";
 import { storeFile, getFile } from "@/lib/db/repos/files";
 import { canAccessFile } from "@/lib/auth/file-access";
 
@@ -26,6 +26,16 @@ describe("cheating reports", () => {
     const list = await listCheatingReports(testDb());
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ reporterNis: "9001", roomNumber: 2, session: 1, subject: "Biology", status: "new" });
+  });
+
+  test("the menu badge counts reports that are still new", async () => {
+    expect(await countNewCheatingReports(testDb())).toBe(0);
+    const a = await createCheatingReport(testDb(), studentId, input);
+    await createCheatingReport(testDb(), otherStudentId, input);
+    expect(await countNewCheatingReports(testDb())).toBe(2);
+    if (!a.ok) throw new Error();
+    await updateCheatingReport(testDb(), a.id, { status: "reviewed", adminNotes: "" });
+    expect(await countNewCheatingReports(testDb())).toBe(1);
   });
 
   test("a very short description is refused", async () => {

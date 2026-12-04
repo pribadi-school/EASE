@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../client";
 import { cheatingReports, examDays, files, rooms, sessions, students, subjects } from "../schema";
 
@@ -72,4 +72,10 @@ export async function listCheatingReports(db: Db) {
 
 export async function updateCheatingReport(db: Db, id: number, input: { status: "new" | "reviewed" | "resolved"; adminNotes: string }) {
   await db.update(cheatingReports).set({ status: input.status, adminNotes: input.adminNotes.trim().slice(0, 5000) || null }).where(eq(cheatingReports.id, id));
+}
+
+/** How many cheating reports nobody has looked at yet (status "new"), for the badge in the admin menu. */
+export async function countNewCheatingReports(db: Db): Promise<number> {
+  const [row] = await db.select({ n: sql<number>`COUNT(*)` }).from(cheatingReports).where(eq(cheatingReports.status, "new"));
+  return Number(row.n);
 }

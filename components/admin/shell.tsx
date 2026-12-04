@@ -32,7 +32,28 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export function AdminShell({ children, signOut, periodLabel }: { children: ReactNode; signOut: ReactNode; periodLabel: string }) {
+/** Red count bubble, e.g. new cheating reports. */
+function CountBadge({ n, onBlue }: { n: number; onBlue?: boolean }) {
+  return (
+    <span className={cn("ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-bold tabular-nums", onBlue ? "bg-white text-accent" : "bg-accent text-white")}>
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+export function AdminShell({
+  children,
+  signOut,
+  periodLabel,
+  badges = {},
+}: {
+  children: ReactNode;
+  signOut: ReactNode;
+  periodLabel: string;
+  /** count bubbles on menu items, by href (e.g. new cheating reports) */
+  badges?: Record<string, number>;
+}) {
+  const totalBadges = Object.values(badges).reduce((a, b) => a + b, 0);
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
@@ -51,6 +72,12 @@ export function AdminShell({ children, signOut, periodLabel }: { children: React
         >
           <Icon d={n.icon} />
           {n.label}
+          {(badges[n.href] ?? 0) > 0 && (
+            <>
+              <CountBadge n={badges[n.href]} onBlue={active(n.href)} />
+              <span className="sr-only"> new</span>
+            </>
+          )}
         </Link>
       ))}
     </nav>
@@ -76,7 +103,17 @@ export function AdminShell({ children, signOut, periodLabel }: { children: React
 
       {/* Phone and tablet: the menu button on the left, on the same side the menu slides in from. */}
       <header className="no-print sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-surface/95 px-2 py-2.5 backdrop-blur sm:px-3 lg:hidden">
-        <button aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="rounded-lg p-2 text-ink hover:bg-canvas">
+        <button
+          aria-label={totalBadges ? `Open menu (${totalBadges} new)` : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+          className="relative rounded-lg p-2 text-ink hover:bg-canvas"
+        >
+          {totalBadges > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white ring-2 ring-surface tabular-nums">
+              {totalBadges > 99 ? "99+" : totalBadges}
+            </span>
+          )}
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
