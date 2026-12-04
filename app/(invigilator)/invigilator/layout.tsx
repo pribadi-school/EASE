@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { getSettings } from "@/lib/db/repos/settings";
 import { logout } from "@/app/logout/actions";
 import { AppFrame, type NavItem } from "@/components/app-frame";
+import { SignOutIcon } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,10 @@ export default async function InvigilatorLayout({ children }: { children: ReactN
       width="lg"
       signOut={
         <form action={logout}>
-          <button className="rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:bg-white/15">Sign out</button>
+          <button className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold hover:bg-white/15">
+            <SignOutIcon />
+            Sign out
+          </button>
         </form>
       }
     >

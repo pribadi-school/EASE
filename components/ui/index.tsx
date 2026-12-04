@@ -92,3 +92,12 @@ export function Notice({ tone = "blue", children }: { tone?: "blue" | "red" | "a
   const t = { blue: "bg-primary-tint text-[#14527f]", red: "bg-accent-tint text-[#8e1b1b]", amber: "bg-warning-tint text-[#7a4a00]", green: "bg-success-tint text-[#1b5e20]" }[tone];
   return <div className={cn("rounded-xl px-3 py-2 text-sm", t)}>{children}</div>;
 }
+
+/** Door with an arrow pointing out, shown before "Sign out". */
+export function SignOutIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={cn("shrink-0", className)} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+    </svg>
+  );
+}

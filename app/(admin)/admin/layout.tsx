@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/db/repos/settings";
 import { countNewCheatingReports } from "@/lib/db/repos/cheating";
 import { AdminShell } from "@/components/admin/shell";
 import { logout } from "@/app/logout/actions";
+import { SignOutIcon } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       badges={{ "/admin/cheating": newCheating }}
       signOut={
         <form action={logout}>
-          <button className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-muted hover:bg-canvas hover:text-ink">Sign out</button>
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-muted hover:bg-canvas hover:text-ink">
+            <SignOutIcon className="size-[18px]" />
+            Sign out
+          </button>
         </form>
       }
     >

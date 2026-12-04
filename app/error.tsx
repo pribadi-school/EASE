@@ -1,6 +1,7 @@
 "use client";
 
 import { logoutAll } from "@/app/logout/actions";
+import { SignOutIcon } from "@/components/ui";
 
 /** Shown instead of a raw error when something fails (most often: the database can't be reached). */
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -17,7 +18,10 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
             Try again
           </button>
           <form action={logoutAll}>
-            <button className="h-11 w-full rounded-xl border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-canvas">Sign out</button>
+            <button className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-canvas">
+              <SignOutIcon />
+              Sign out
+            </button>
           </form>
         </div>
       </div>
