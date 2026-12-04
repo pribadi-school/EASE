@@ -16,7 +16,7 @@ export function StudentLoginForm(props: { googleEnabled: boolean; error?: string
             </span>
             Continue with Google
           </button>
-          <p className="mt-3 text-center text-xs text-muted">Use your @pribadidepok.sch.id account. No password or name to choose here: Google tells the app who you are.</p>
+          <p className="mt-3 text-center text-xs text-muted">Use your @pribadidepok.sch.id account</p>
         </form>
       ) : (
         <Notice tone="amber">Student sign-in opens once the school Google accounts are connected.</Notice>
