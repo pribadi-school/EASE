@@ -21,11 +21,12 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
   return (
     <main className="min-h-dvh lg:grid lg:grid-cols-[1.08fr_1fr]">
       {/* Banner */}
-      <section className="relative isolate overflow-hidden bg-primary px-5 pt-6 pb-10 text-white sm:px-8 lg:flex lg:min-h-dvh lg:flex-col lg:justify-between lg:p-10 xl:p-12">
+      <section className="relative isolate overflow-hidden bg-primary px-5 pt-6 pb-10 text-white sm:px-8 lg:flex lg:min-h-dvh lg:flex-col lg:p-10 xl:p-12">
         <ExamDoodles className="absolute inset-0 -z-10 text-white/[0.09]" />
         <div className="absolute -right-24 -bottom-28 -z-10 size-80 rounded-full bg-primary-light/35" aria-hidden />
         <div className="absolute -right-6 -bottom-20 -z-10 hidden size-40 rounded-full border-[14px] border-accent/70 lg:block" aria-hidden />
-        <ExamSheetArt className="pointer-events-none absolute top-24 right-8 hidden w-56 rotate-3 lg:block xl:top-28 xl:right-12 xl:w-72" />
+        {/* Above the text on a laptop screen; level with it, on the right, where the banner is wide enough. */}
+        <ExamSheetArt className="pointer-events-none absolute top-12 right-8 hidden w-44 rotate-3 lg:block xl:top-14 xl:right-10 xl:w-48 2xl:top-[calc(50%+1.5rem)] 2xl:right-14 2xl:w-64 2xl:-translate-y-1/2" />
 
         <div className="flex items-center gap-3">
           <Image src="/logo-pribadi.png" alt="Pribadi logo" width={52} height={52} priority className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
@@ -35,7 +36,7 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
           </div>
         </div>
 
-        <div className="mt-6 lg:mt-0">
+        <div className="mt-6 lg:my-auto lg:max-w-[30rem] lg:pt-6">
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25">
             {s.exam_period_name} · Semester {s.semester} · {s.academic_year}
           </p>
