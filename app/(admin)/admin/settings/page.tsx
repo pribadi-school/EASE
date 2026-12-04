@@ -97,7 +97,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <Label htmlFor="logo">Logo for the letterhead (PNG or JPG)</Label>
                 <div className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.logo_file_id ? `/api/files/${s.logo_file_id}` : "/logo-pribadi.jpg"} alt="Current logo" className="size-12 rounded-lg border border-line object-contain" />
+                  <img src={s.logo_file_id ? `/api/files/${s.logo_file_id}` : "/logo-pribadi.png"} alt="Current logo" className="size-12 rounded-lg border border-line object-contain" />
                   <input id="logo" name="logo" type="file" accept="image/png,image/jpeg" className={fileInput} />
                 </div>
                 <p className="mt-1 text-xs text-muted">Leave empty to keep the current logo.</p>

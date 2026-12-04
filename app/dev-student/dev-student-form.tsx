@@ -8,7 +8,7 @@ import { loginDevStudent, type StudentLoginState } from "@/app/(student)/student
 export function DevStudentForm({ students }: { students: { id: number; label: string }[] }) {
   const [state, action, pending] = useActionState<StudentLoginState, FormData>(loginDevStudent, {});
   return (
-    <form action={action} className="space-y-3 rounded-[var(--radius-card)] border border-dashed border-warning/50 bg-surface p-5 shadow-sm">
+    <form action={action} className="space-y-3">
       <p className="text-xs font-semibold text-warning">Development only. Turned off in production.</p>
       <Select name="studentId" defaultValue="" required aria-label="Test student">
         <option value="" disabled>

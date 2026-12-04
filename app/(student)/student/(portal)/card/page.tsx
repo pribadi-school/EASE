@@ -19,7 +19,7 @@ export default async function ExamCard() {
           <div className="absolute -top-10 -right-10 size-36 rounded-full bg-primary-light/50" />
           <div className="absolute right-16 -bottom-8 size-20 rounded-full border-[10px] border-accent/80" />
           <div className="relative flex items-center gap-3">
-            <Image src="/logo-pribadi.jpg" alt="School logo" width={44} height={44} className="rounded-xl bg-white p-1" />
+            <Image src="/logo-pribadi.png" alt="School logo" width={46} height={46} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]" />
             <div className="leading-tight">
               <p className="text-[11px] font-semibold tracking-wide uppercase opacity-90">Digital exam card</p>
               <p className="text-sm font-bold">Pribadi Bilingual Boarding School</p>

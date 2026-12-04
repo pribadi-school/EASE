@@ -33,7 +33,7 @@ export function AppFrame(props: { name: string; role: string; nav: NavItem[]; si
     <div className="min-h-dvh pb-24 lg:pb-10">
       <header className="no-print sticky top-0 z-30 bg-primary text-white shadow-[0_2px_12px_-4px_rgba(31,111,178,0.5)]">
         <div className={cn("mx-auto flex items-center gap-3 px-4 py-2.5", max)}>
-          <Image src="/logo-pribadi.jpg" alt="" width={34} height={34} className="rounded-lg bg-white p-0.5" />
+          <Image src="/logo-pribadi.png" alt="" width={36} height={36} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-bold">{props.name}</p>
             <p className="truncate text-xs text-white/75">{props.role}</p>

@@ -58,7 +58,7 @@ export function AdminShell({ children, signOut, periodLabel }: { children: React
 
   const brand = (
     <div className="flex items-center gap-2.5 px-2">
-      <Image src="/logo-pribadi.jpg" alt="" width={36} height={36} className="rounded-lg" />
+      <Image src="/logo-pribadi.png" alt="" width={36} height={36} />
       <div className="leading-tight">
         <p className="text-sm font-bold text-ink">EASE Exams</p>
         <p className="text-[11px] text-muted">{periodLabel}</p>

@@ -11,7 +11,7 @@ const jakarta = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "EASE Exams · Pribadi",
+  title: "EASE Exams Pribadi Depok",
   description: "EASE exam week management for Pribadi Bilingual Boarding School",
 };
 

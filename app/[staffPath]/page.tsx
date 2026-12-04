@@ -22,7 +22,7 @@ export default async function StaffLoginPage({ params, searchParams }: { params:
   if (u) redirect(homeFor(u.role));
   const supervisors = (await listSupervisors(getDb(), { activeOnly: true })).map((s) => ({ id: s.id, name: s.name }));
   return (
-    <LoginShell title="Staff sign-in" subtitle="Invigilators choose their name. The admin enters a password.">
+    <LoginShell audience="staff" title="Staff sign-in" subtitle="Invigilators choose their name. The admin enters a password.">
       <LoginForm supervisors={supervisors} initialTab={sp.as === "admin" ? "admin" : "supervisor"} />
     </LoginShell>
   );

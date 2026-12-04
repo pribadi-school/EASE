@@ -17,7 +17,7 @@ export function LoginForm(props: { supervisors: { id: number; name: string }[]; 
   ];
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
+    <div>
       <div role="tablist" className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1">
         {tabs.map((t) => (
           <button
