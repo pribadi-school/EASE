@@ -136,7 +136,33 @@ body {
   animation: ease-countdown var(--thanks-ms, 5000ms) linear both;
 }
 
+/* Network error pop-up: the buddy sways, the broken Wi-Fi sign blinks. */
+@keyframes ease-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes ease-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.buddy-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ease-sway 1.6s ease-in-out infinite;
+}
+.buddy-blink {
+  animation: ease-blink 1.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .buddy-sway,
+  .buddy-blink,
   .live-dot,
   .thanks-card,
   .thanks-buddy,

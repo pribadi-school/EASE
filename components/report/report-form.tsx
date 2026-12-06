@@ -12,6 +12,7 @@ import { dayLabel, roomLabel } from "@/lib/format";
 import { useAutosave } from "./use-autosave";
 import { SignatureField } from "./signature-field";
 import { ThanksPopup } from "./thanks-popup";
+import { NetworkErrorPopup } from "./network-error-popup";
 import { discardDraftAction, submitReportAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 const REASONS: { id: AbsenceReason; label: string }[] = [
@@ -79,6 +80,8 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [thanks, setThanks] = useState(false);
+  const [netError, setNetError] = useState(false);
+  const closeNetError = useCallback(() => setNetError(false), []);
   const backToSchedule = useCallback(() => {
     router.replace("/invigilator");
     router.refresh();
@@ -129,11 +132,20 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
     setConfirming(true);
   };
 
+  // No connection: close the confirmation and show the network error pop-up instead.
+  const showNetError = () => {
+    setConfirming(false);
+    setSubmitError(null);
+    setNetError(true);
+  };
+
   const doSubmit = async () => {
+    if (!navigator.onLine) return showNetError();
     setSubmitting(true);
     try {
       const saved = await saveNow();
-      if (!saved) {
+      if (saved === "offline") return showNetError();
+      if (saved === "changed") {
         setSubmitError("Your latest changes haven't reached the server yet. Check the connection and try again.");
         return;
       }
@@ -141,6 +153,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
       if (res.ok) {
         setSubmitted(true);
         setConfirming(false);
+        setNetError(false);
         finished();
         setThanks(true);
       } else {
@@ -149,7 +162,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
         scrollTo(res);
       }
     } catch {
-      setSubmitError("Couldn't reach the server. Your report is saved on this device — try again in a moment.");
+      showNetError();
     } finally {
       setSubmitting(false);
     }
@@ -173,6 +186,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       {thanks && <ThanksPopup onDone={backToSchedule} />}
+      {netError && <NetworkErrorPopup onRetry={doSubmit} onClose={closeNetError} retrying={submitting} />}
       <div className="no-print sticky top-[57px] z-20 -mx-4 flex items-center justify-between bg-primary-tint px-4 py-2 text-xs font-semibold text-[#14527f]">
         <span className={cn(status.kind === "offline" && "text-accent")}>{submitted ? "Submitted — this report is locked" : strip}</span>
         <span>

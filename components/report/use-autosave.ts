@@ -50,6 +50,7 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
   const latest = useRef(payload);
   const confirmed = useRef<DraftPayload | null>(payload); // last payload the server has
   const pending = useRef<{ saveId: string; baseVersion: number } | null>(null);
+  const unreachable = useRef(false); // the last save couldn't reach the server
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = useRef(false);
   const again = useRef(false);
@@ -83,6 +84,7 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
     setStatus({ kind: "saving" });
     try {
       const res = await saveDraftAction(initial.id, sent, pending.current.baseVersion, pending.current.saveId);
+      unreachable.current = false;
       if (res.ok) {
         version.current = res.version;
         pending.current = null;
@@ -106,6 +108,7 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
       }
     } catch {
       // Keep `pending` so the retry reuses the same id and base version.
+      unreachable.current = true;
       setStatus({ kind: "offline" });
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), RETRY_MS);
@@ -184,15 +187,17 @@ export function useAutosave(initial: ReportDto, locked: boolean) {
   }, []);
 
   /**
-   * Saves immediately (used before submitting). True only when the server
-   * holds exactly what is on screen and nothing changed under us.
+   * Saves immediately (used before submitting). "saved" only when the server
+   * holds exactly what is on screen and nothing changed under us; "offline"
+   * when the server couldn't be reached; "changed" otherwise.
    */
-  const saveNow = useCallback(async () => {
+  const saveNow = useCallback(async (): Promise<"saved" | "offline" | "changed"> => {
     if (timer.current) clearTimeout(timer.current);
     for (let i = 0; inflight.current && i < 150; i++) await new Promise((r) => setTimeout(r, 100));
     const before = latest.current;
     await flush();
-    return latest.current === before && confirmed.current === before;
+    if (latest.current === before && confirmed.current === before) return "saved";
+    return unreachable.current ? "offline" : "changed";
   }, [flush]);
 
   const finished = useCallback(() => {
