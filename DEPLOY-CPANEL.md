@@ -104,6 +104,8 @@ bash ~/repositories/EASE/scripts/cpanel-deploy.sh
 
 New database changes are applied automatically; data is kept.
 
+While the script updates packages and builds, visitors see a "Hi there! EASE is getting a quick update" page that tries again by itself; the site comes back when the script prints `✓ EASE is deployed`. The script also copies that page next to the site's `.htaccess` (as `ease-maintenance.html`, with an `ErrorDocument 503` line) so the web server shows it for its own 503 errors.
+
 ## Troubleshooting
 
 | What you see | What to do |
@@ -113,6 +115,7 @@ New database changes are applied automatically; data is kept.
 | `Access denied for user` during "Updating the database tables" | Wrong user, password or database name in `DATABASE_URL`, or step 1.3 (privileges) was skipped. |
 | The build stops with `Killed` or `JavaScript heap out of memory` | The hosting memory limit is too low. Try `EASE_BUILD_MEMORY_MB=1024 bash ~/repositories/EASE/scripts/cpanel-deploy.sh`; if it still fails, ask the provider for more memory (at least 2 GB) for the account. |
 | The build stops with `ThreadPoolBuildError` / `Resource temporarily unavailable` / `SIGABRT` | The account's process limit was hit. The script already builds with 2 threads; try 1: `EASE_BUILD_THREADS=1 bash ~/repositories/EASE/scripts/cpanel-deploy.sh`. Stopping other Node.js apps of the account (Setup Node.js App → *Stop*) during the build also helps. |
+| The site keeps showing "EASE is getting a quick update" | A deploy stopped halfway, so the page stayed on. Fix what the script reported and run it again. If the site was fine and you only want the page off: `rm ~/repositories/EASE/tmp/maintenance.on`. If the page stays without that file, the app can't start: read `stderr.log` (next row). |
 | Site shows "Incomplete response" / 503 / a Passenger error page | Read `~/repositories/EASE/stderr.log`: `tail -50 ~/repositories/EASE/stderr.log`. Then cPanel → Setup Node.js App → **Restart**. |
 | The site's pages show "Something went wrong" | Usually the database: check `DATABASE_URL`, then the same `stderr.log`. |
 | Students get Google "Access blocked" | README, section 4, step 4 (Trusted app). Also add `https://YOUR-SITE/api/auth/callback/google` as a redirect URI on the Google client. |
