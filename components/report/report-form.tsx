@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { CHECKLIST, ANSWER_LABEL_EN } from "@/lib/checklist";
 import { canSubmit, payloadOf } from "@/lib/domain/report";
 import type { AbsenceReason, AttendanceStatus, ChecklistAnswer, DraftPayload } from "@/lib/domain/types";
@@ -11,6 +11,7 @@ import { Button, Card, Chip, Input, Label, Notice, Textarea, cn } from "@/compon
 import { dayLabel, roomLabel } from "@/lib/format";
 import { useAutosave } from "./use-autosave";
 import { SignatureField } from "./signature-field";
+import { ThanksPopup } from "./thanks-popup";
 import { discardDraftAction, submitReportAction } from "@/app/(invigilator)/invigilator/report/[sessionId]/[roomId]/actions";
 
 const REASONS: { id: AbsenceReason; label: string }[] = [
@@ -77,6 +78,11 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
   };
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [thanks, setThanks] = useState(false);
+  const backToSchedule = useCallback(() => {
+    router.replace("/invigilator");
+    router.refresh();
+  }, [router]);
 
   const students = useMemo(() => initial.participants.flatMap((g) => g.students), [initial.participants]);
   const nisList = useMemo(() => students.map((s) => s.nis), [students]);
@@ -136,7 +142,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
         setSubmitted(true);
         setConfirming(false);
         finished();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setThanks(true);
       } else {
         setSubmitError(gapMessage(res));
         setConfirming(false);
@@ -166,6 +172,7 @@ export function ReportForm({ initial, supervisorName }: { initial: ReportDto; su
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      {thanks && <ThanksPopup onDone={backToSchedule} />}
       <div className="no-print sticky top-[57px] z-20 -mx-4 flex items-center justify-between bg-primary-tint px-4 py-2 text-xs font-semibold text-[#14527f]">
         <span className={cn(status.kind === "offline" && "text-accent")}>{submitted ? "Submitted — this report is locked" : strip}</span>
         <span>

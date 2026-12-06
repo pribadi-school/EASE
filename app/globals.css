@@ -67,8 +67,81 @@ body {
 .live-dot {
   animation: ease-pulse 2s ease-in-out infinite;
 }
+/* Thank-you pop-up after a report is submitted. */
+@keyframes ease-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ease-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes ease-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes ease-float {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1);
+  }
+}
+@keyframes ease-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.thanks-card {
+  animation: ease-pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.thanks-buddy {
+  animation: ease-hop 1.2s ease-in-out infinite;
+}
+.thanks-arm {
+  transform-box: fill-box;
+  transform-origin: 20% 90%;
+  animation: ease-wave 0.6s ease-in-out infinite;
+}
+.thanks-heart {
+  animation: ease-float 1.8s ease-out infinite;
+}
+.thanks-countdown {
+  transform-origin: left;
+  animation: ease-countdown var(--thanks-ms, 5000ms) linear both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .live-dot {
+  .live-dot,
+  .thanks-card,
+  .thanks-buddy,
+  .thanks-arm,
+  .thanks-heart {
     animation: none;
   }
 }
