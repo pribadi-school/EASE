@@ -1,3 +1,5 @@
+import { DEFAULT_INVIGILATOR_RULES, DEFAULT_STUDENT_RULES } from "./exam-rules";
+
 export const SETTING_KEYS = [
   "exam_period_name",
   "semester",
@@ -15,6 +17,8 @@ export const SETTING_KEYS = [
   "footer_tagline",
   "signing_city",
   "logo_file_id",
+  "invigilator_rules",
+  "student_rules",
 ] as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[number];
@@ -37,4 +41,6 @@ export const DEFAULT_SETTINGS: Settings = {
   footer_tagline: "WE DON'T JUST TEACH.... WE INSPIRE!",
   signing_city: "Depok",
   logo_file_id: "",
+  invigilator_rules: DEFAULT_INVIGILATOR_RULES,
+  student_rules: DEFAULT_STUDENT_RULES,
 };

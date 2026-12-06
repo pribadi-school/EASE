@@ -17,6 +17,7 @@ const NAV: { href: string; label: string; icon: string }[] = [
   { href: "/admin/invigilators", label: "Invigilators", icon: "M12 12a4 4 0 100-8 4 4 0 000 8M6 21v-1a6 6 0 0112 0v1" },
   { href: "/admin/subjects", label: "Subjects", icon: "M4 19V5a2 2 0 012-2h12v16H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h12" },
   { href: "/admin/info", label: "Exam information", icon: "M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01" },
+  { href: "/admin/rules", label: "Exam rules", icon: "M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5" },
   { href: "/admin/pointers", label: "Pointers", icon: "M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" },
   { href: "/admin/cheating", label: "Cheating reports", icon: "M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" },
   { href: "/admin/import", label: "Import", icon: "M12 3v12M7 10l5 5 5-5M5 21h14" },
