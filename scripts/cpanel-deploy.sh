@@ -11,8 +11,14 @@
 # The web server answers "503 Service Unavailable" itself when it can't reach the app
 # at all. Put the maintenance page next to the site's .htaccess (the one cPanel wrote
 # for this app) and tell the web server to show it for 503. Safe to run again.
+# No "< <(…)" here: cPanel's shell (CageFS) has no /dev/fd, so process substitution fails.
 install_503_page() {
-  local app_dir="$1" htaccess docroot
+  local app_dir="$1" htaccess docroot found
+  found=$(find "$HOME" -maxdepth 3 -name .htaccess -not -path "$app_dir/*" -exec grep -lE "PassengerAppRoot[[:space:]]+\"?$app_dir\"?[[:space:]]*$" {} + 2>/dev/null || true)
+  if [ -z "$found" ]; then
+    echo "! No .htaccess for this app found, so the web server's own 503 page is unchanged (the site still works)."
+    return 0
+  fi
   while IFS= read -r htaccess; do
     docroot=$(dirname "$htaccess")
     if ! cp "$app_dir/public/maintenance.html" "$docroot/ease-maintenance.html"; then
@@ -24,7 +30,7 @@ install_503_page() {
         echo "! Couldn't add the 503 page to $htaccess (the site still works)."
     fi
     echo "• 503 page set up in $docroot"
-  done < <(find "$HOME" -maxdepth 3 -name .htaccess -not -path "$app_dir/*" -exec grep -lE "PassengerAppRoot[[:space:]]+\"?$app_dir\"?[[:space:]]*$" {} + 2>/dev/null || true)
+  done <<<"$found"
 }
 
 main() {
@@ -82,7 +88,8 @@ main() {
   RAYON_NUM_THREADS="$threads" TOKIO_WORKER_THREADS="$threads" UV_THREADPOOL_SIZE="$threads" \
   EASE_FAST_BUILD=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=${EASE_BUILD_MEMORY_MB:-1536}" npm run build
 
-  install_503_page "$app_dir"
+  # Optional extra: if it fails, the site still deploys.
+  install_503_page "$app_dir" || echo "! Couldn't set up the web server's 503 page (the site still works)."
 
   echo "• Restarting…"
   trap - ERR
