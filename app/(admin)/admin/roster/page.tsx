@@ -6,7 +6,7 @@ import { loadCorridor } from "@/lib/db/repos/corridor";
 import { listReportStatuses } from "@/lib/db/repos/reports";
 import { neededRoomSessions, participantsFor } from "@/lib/domain/participants";
 import { genderForRoom, loadByGroup } from "@/lib/domain/roster";
-import { Card, Chip, PageHeader, cn } from "@/components/ui";
+import { Button, Card, Chip, PageHeader, cn } from "@/components/ui";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Flash } from "@/components/admin/flash";
 import { DayTabs } from "@/components/admin/day-tabs";
@@ -60,12 +60,20 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
         title="Duty roster"
         subtitle={`${filledTotal} of ${totalNeeded} room-sessions have an invigilator. Rooms with no exam that session don't need one. The two corridor rows at the top: one female and one male teacher per session keep the corridor clear and quiet.`}
         actions={
-          <form action={autoAssignAction}>
-            <input type="hidden" name="day" value={date ?? ""} />
-            <ConfirmButton variant="primary" message="Fill every empty room-session with the least-loaded free invigilator? Existing choices are kept; teachers on corridor duty that session are skipped. Corridor duties themselves are not filled.">
-              Auto-assign empty rooms
-            </ConfirmButton>
-          </form>
+          <>
+            <a href="/api/roster/pdf" download>
+              <Button>Download PDF</Button>
+            </a>
+            <a href="/api/roster/xlsx" download>
+              <Button>Download Excel</Button>
+            </a>
+            <form action={autoAssignAction}>
+              <input type="hidden" name="day" value={date ?? ""} />
+              <ConfirmButton variant="primary" message="Fill every empty room-session with the least-loaded free invigilator? Existing choices are kept; teachers on corridor duty that session are skipped. Corridor duties themselves are not filled.">
+                Auto-assign empty rooms
+              </ConfirmButton>
+            </form>
+          </>
         }
       />
       <Flash msg={sp.msg} err={sp.err} />
