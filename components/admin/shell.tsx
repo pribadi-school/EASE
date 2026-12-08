@@ -10,6 +10,7 @@ const NAV: { href: string; label: string; icon: string }[] = [
   { href: "/admin", label: "Dashboard", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
   { href: "/admin/submissions", label: "Submissions", icon: "M4 4h16v16H4zM4 9h16M9 4v16" },
   { href: "/admin/absences", label: "Absences", icon: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8M17 8l5 5M22 8l-5 5" },
+  { href: "/admin/notes", label: "Report notes", icon: "M4 4h12l4 4v12H4zM15 4v5h5M8 13h8M8 17h5" },
   { href: "/admin/roster", label: "Duty roster", icon: "M8 7a4 4 0 108 0 4 4 0 00-8 0M4 21a8 8 0 0116 0" },
   { href: "/admin/timetable", label: "Timetable", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
   { href: "/admin/participants", label: "Participants", icon: "M17 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 4a3 3 0 110 6 3 3 0 010-6M21 20v-2a4 4 0 00-3-3.9" },
