@@ -64,14 +64,17 @@ export default async function SupervisorsPage({ searchParams }: { searchParams: 
             <ul className="divide-y divide-line">
               {list
                 .filter((s) => s.gender === g)
-                .map((s) => (
+                .map((s, i) => (
                   <li key={s.id} className="flex items-center justify-between gap-2 py-2">
-                    <div>
-                      <p className="text-sm font-medium">{s.name}</p>
-                      <p className="text-xs text-muted">
-                        {duties.get(s.id) ?? 0} dut{(duties.get(s.id) ?? 0) === 1 ? "y" : "ies"}
-                        {!s.isActive && " · inactive"}
-                      </p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="w-6 shrink-0 text-right text-xs font-semibold text-muted tabular-nums">{i + 1}.</span>
+                      <div>
+                        <p className="text-sm font-medium">{s.name}</p>
+                        <p className="text-xs text-muted">
+                          {duties.get(s.id) ?? 0} dut{(duties.get(s.id) ?? 0) === 1 ? "y" : "ies"}
+                          {!s.isActive && " · inactive"}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-1">
                       {!s.isActive && <Chip>Inactive</Chip>}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Fragment } from "react";
+import { roomLabel } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { findStudentById, listStudents } from "@/lib/db/repos/students";
@@ -17,6 +19,18 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
   const list = await listStudents(db, { q: sp.q, roomId: roomFilter });
   const editing = sp.edit ? await findStudentById(db, Number(sp.edit)) : null;
   const showForm = Boolean(editing || sp.add);
+
+  // The list comes sorted by room; numbering starts again at 1 in each room.
+  const roomById = new Map(rooms.map((r) => [r.id, r]));
+  const perRoom = new Map<number | null, number>();
+  for (const s of list) perRoom.set(s.roomNumber ?? null, (perRoom.get(s.roomNumber ?? null) ?? 0) + 1);
+  const showRoomRows = perRoom.size > 1;
+  let no = 0;
+  const numbered = list.map((s, i) => {
+    const roomStart = i === 0 || (list[i - 1].roomNumber ?? null) !== (s.roomNumber ?? null);
+    no = roomStart ? 1 : no + 1;
+    return { s, no, roomStart };
+  });
 
   return (
     <>
@@ -89,6 +103,7 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-muted">
+                <th className="px-3 py-2 text-right font-semibold">No.</th>
                 <th className="px-3 py-2 font-semibold">NIS</th>
                 <th className="px-3 py-2 font-semibold">Name</th>
                 <th className="px-3 py-2 font-semibold">Class</th>
@@ -98,33 +113,47 @@ export default async function ParticipantsPage({ searchParams }: { searchParams:
               </tr>
             </thead>
             <tbody>
-              {list.map((s) => (
-                <tr key={s.id} className="border-b border-line/70 last:border-0">
-                  <td className="px-3 py-2 font-mono text-xs">{s.nis}</td>
-                  <td className="px-3 py-2 font-medium">{s.name}</td>
-                  <td className="px-3 py-2">
-                    <Chip tone={s.level === "SMA" ? "blue" : "grey"}>{s.className}</Chip>
-                  </td>
-                  <td className="px-3 py-2">{s.roomNumber ?? "—"}</td>
-                  <td className="px-3 py-2 text-muted">{s.email ?? "—"}</td>
-                  <td className="px-3 py-2">
-                    <div className="flex justify-end gap-1">
-                      <Link href={`/admin/participants?edit=${s.id}`}>
-                        <Button size="sm" variant="ghost">
-                          Edit
-                        </Button>
-                      </Link>
-                      <form action={deleteStudentAction}>
-                        <input type="hidden" name="id" value={s.id} />
-                        <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?
+              {numbered.map(({ s, no, roomStart }) => (
+                <Fragment key={s.id}>
+                  {roomStart && showRoomRows && (
+                    <tr className="border-b border-line bg-primary-tint/60">
+                      <td colSpan={7} className="px-3 py-1.5 text-xs font-bold text-[#14527f]">
+                        {s.roomNumber == null ? "No room" : roomLabel(s.roomNumber, roomById.get(s.roomId!)?.homeroomClass)}
+                        <span className="font-medium text-muted">
+                          {" "}
+                          · {perRoom.get(s.roomNumber ?? null)} student{perRoom.get(s.roomNumber ?? null) === 1 ? "" : "s"}
+                        </span>
+                      </td>
+                    </tr>
+                  )}
+                  <tr className="border-b border-line/70 last:border-0">
+                    <td className="w-10 px-3 py-2 text-right text-xs font-semibold text-muted tabular-nums">{no}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{s.nis}</td>
+                    <td className="px-3 py-2 font-medium">{s.name}</td>
+                    <td className="px-3 py-2">
+                      <Chip tone={s.level === "SMA" ? "blue" : "grey"}>{s.className}</Chip>
+                    </td>
+                    <td className="px-3 py-2">{s.roomNumber ?? "—"}</td>
+                    <td className="px-3 py-2 text-muted">{s.email ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      <div className="flex justify-end gap-1">
+                        <Link href={`/admin/participants?edit=${s.id}`}>
+                          <Button size="sm" variant="ghost">
+                            Edit
+                          </Button>
+                        </Link>
+                        <form action={deleteStudentAction}>
+                          <input type="hidden" name="id" value={s.id} />
+                          <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Delete ${s.name}?
 
 They are removed from the participant list, their room and the student sign-in. Their attendance in submitted reports is kept as a record.`}>
-                          Delete
-                        </ConfirmButton>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
+                            Delete
+                          </ConfirmButton>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

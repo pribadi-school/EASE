@@ -52,9 +52,10 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
       )}
       <Card>
         <ul className="divide-y divide-line">
-          {list.map((s) => (
+          {list.map((s, i) => (
             <li key={s.id} className="flex items-center justify-between gap-2 py-2">
               <div className="flex items-center gap-2">
+                <span className="w-6 shrink-0 text-right text-xs font-semibold text-muted tabular-nums">{i + 1}.</span>
                 <span className="text-sm font-medium">{s.name}</span>
                 {s.level && <Chip tone="blue">{s.level} only</Chip>}
                 <span className="text-xs text-muted">{Number(s.entries)} timetable slots</span>
