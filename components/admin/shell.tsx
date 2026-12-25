@@ -86,12 +86,11 @@ export function AdminShell({
   );
 
   const brand = (
-    <div className="flex items-center gap-2.5 px-2">
-      <Image src="/logo-pribadi.png" alt="" width={36} height={36} />
-      <div className="leading-tight">
-        <p className="text-sm font-bold text-ink">EASE Exams</p>
-        <p className="text-[11px] text-muted">{periodLabel}</p>
-      </div>
+    <div className="flex flex-col items-start gap-1.5 rounded-xl bg-primary px-3 py-2.5 text-white">
+      <Image src="/logo-pribadi-white.png" alt="SD-SMP-SMA Pribadi" width={99} height={40} className="h-10 w-auto" />
+      <p className="text-[11px] leading-tight text-white/80">
+        <span className="font-bold text-white">EASE Exams</span> · {periodLabel}
+      </p>
     </div>
   );
 

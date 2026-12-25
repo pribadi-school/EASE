@@ -10,7 +10,12 @@ export function homeFor(role: AppUser["role"]): string {
 
 export async function currentUser(): Promise<AppUser | null> {
   const s = await auth();
-  return s?.app ?? null;
+  const u = s?.app ?? null;
+  if (u && u.role !== "student" && u.synapseEmail) {
+    const [{ getDb }, { stillAllowed }] = await Promise.all([import("@/lib/db/client"), import("@/lib/db/repos/access")]);
+    if (!(await stillAllowed(getDb(), u))) return null;
+  }
+  return u;
 }
 
 async function requireRole<R extends AppUser["role"]>(role: R, loginPath: string): Promise<Extract<AppUser, { role: R }>> {

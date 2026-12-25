@@ -74,7 +74,7 @@ export async function deleteSupervisor(db: Db, id: number): Promise<DeleteSuperv
     await tx.delete(examReports).where(and(eq(examReports.supervisorId, id), eq(examReports.status, "draft"), not(reportStarted)));
     const [r] = await tx.select({ n: sql<number>`COUNT(*)` }).from(examReports).where(eq(examReports.supervisorId, id));
     const keptReports = Number(r.n);
-    if (keptReports > 0) await tx.update(supervisors).set({ isActive: false, deletedAt: nowUtc() }).where(eq(supervisors.id, id));
+    if (keptReports > 0) await tx.update(supervisors).set({ isActive: false, deletedAt: nowUtc(), email: null }).where(eq(supervisors.id, id));
     else await tx.delete(supervisors).where(eq(supervisors.id, id));
     return { ok: true as const, removedDuties: a.affectedRows + c.affectedRows, keptReports };
   });

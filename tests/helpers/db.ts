@@ -11,6 +11,7 @@ export function testDb(): Db {
 }
 
 const TABLES = [
+  "admin_users",
   "audit_log",
   "attendance",
   "exam_reports",

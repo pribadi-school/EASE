@@ -66,6 +66,9 @@ AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
 STUDENT_EMAIL_DOMAIN=pribadidepok.sch.id
 DEV_STUDENT_LOGIN=false
+SYNAPSE_ISSUER=https://synapse.pribadidepok.sch.id
+SYNAPSE_CLIENT_ID=
+SYNAPSE_CLIENT_SECRET=
 ```
 
 - If the database password has special characters (`@ : / # ? &` …), write them URL-encoded, e.g. `@` → `%40`, `#` → `%23`.

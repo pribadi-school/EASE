@@ -2,10 +2,12 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers";
 import { verifyPassword } from "./passwords";
+import { synapseOn, synapseProvider } from "./synapse";
 
+/** synapseEmail is set when the person signed in through Synapse (see lib/db/repos/access.ts). */
 export type AppUser =
-  | { id: string; role: "admin"; name: string }
-  | { id: string; role: "supervisor"; supervisorId: number; name: string }
+  | { id: string; role: "admin"; name: string; synapseEmail?: string }
+  | { id: string; role: "supervisor"; supervisorId: number; name: string; synapseEmail?: string }
   | { id: string; role: "student"; studentId: number; nis: string; name: string };
 
 type Env = Record<string, string | undefined>;
@@ -47,6 +49,8 @@ export function buildProviders(env: Env): (Provider & { id: string })[] {
       },
     })),
   ];
+
+  if (synapseOn(env)) list.push(synapseProvider(env));
 
   if (env.AUTH_GOOGLE_ENABLED === "true") {
     list.push(

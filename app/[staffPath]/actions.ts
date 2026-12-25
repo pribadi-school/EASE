@@ -2,6 +2,7 @@
 
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
+import { startSynapse } from "@/lib/auth/synapse-start";
 
 export type LoginState = { error?: string };
 
@@ -24,4 +25,8 @@ export async function loginSupervisor(_: LoginState, fd: FormData): Promise<Logi
   const supervisorId = String(fd.get("supervisorId") ?? "");
   if (!supervisorId) return { error: "Choose your name first." };
   return attempt("supervisor", { supervisorId }, "/invigilator", "Couldn't sign you in. Choose your name again.");
+}
+
+export async function loginSynapse(fd: FormData): Promise<void> {
+  await startSynapse(fd.get("as") === "admin" ? "admin" : "supervisor");
 }

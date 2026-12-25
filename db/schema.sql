@@ -266,6 +266,17 @@ ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_session_id_session
 ALTER TABLE `corridor_duties` ADD CONSTRAINT `corridor_duties_supervisor_id_supervisors_id_fk` FOREIGN KEY (`supervisor_id`) REFERENCES `supervisors`(`id`) ON DELETE no action ON UPDATE no action;
 ALTER TABLE `students` ADD `deleted_at` datetime;
 ALTER TABLE `supervisors` ADD `deleted_at` datetime;
+CREATE TABLE `admin_users` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`email` varchar(190) NOT NULL,
+	`created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	`updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	CONSTRAINT `admin_users_id` PRIMARY KEY(`id`),
+	CONSTRAINT `admin_users_email` UNIQUE(`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `supervisors` ADD `email` varchar(190);
+ALTER TABLE `supervisors` ADD CONSTRAINT `supervisors_email` UNIQUE(`email`);
 
 SET FOREIGN_KEY_CHECKS = 1;
 

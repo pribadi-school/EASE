@@ -82,12 +82,25 @@ export const supervisors = mysqlTable(
     id: id(),
     name: varchar("name", { length: 150 }).notNull(),
     gender: mysqlEnum("gender", ["F", "M"]).notNull(),
+    /** School email that may sign in as this invigilator through Synapse. */
+    email: varchar("email", { length: 190 }),
     isActive: boolean("is_active").notNull().default(true),
     /** Set when the admin deletes an invigilator who has exam reports: hidden everywhere, kept for those reports. */
     deletedAt: datetime("deleted_at", { mode: "string" }),
     ...stamps(),
   },
-  (t) => [uniqueIndex("supervisors_name").on(t.name)],
+  (t) => [uniqueIndex("supervisors_name").on(t.name), uniqueIndex("supervisors_email").on(t.email)],
+);
+
+/** Emails that may sign in as admin through Synapse. Only an admin adds to it. */
+export const adminUsers = mysqlTable(
+  "admin_users",
+  {
+    id: id(),
+    email: varchar("email", { length: 190 }).notNull(),
+    ...stamps(),
+  },
+  (t) => [uniqueIndex("admin_users_email").on(t.email)],
 );
 
 export const subjects = mysqlTable(

@@ -1,13 +1,15 @@
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { getSettings } from "@/lib/db/repos/settings";
+import { listAdmins } from "@/lib/db/repos/access";
 import { listDays } from "@/lib/db/repos/timetable";
 import { Button, Card, Input, Label, PageHeader } from "@/components/ui";
 import { Flash } from "@/components/admin/flash";
 import { ScrollTo } from "@/components/admin/scroll-to";
 import { dayLabel } from "@/lib/format";
 import { ImportForm } from "../import/import-form";
-import { changePasswordAction, saveDatesAction, saveSettingsAction, shiftWeekAction } from "./actions";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { addAdminAction, changePasswordAction, removeAdminAction, saveDatesAction, saveSettingsAction, shiftWeekAction } from "./actions";
 
 const FIELDS: { key: string; label: string; hint?: string }[] = [
   { key: "exam_officer_name", label: "Exam Officer / Head of EASE", hint: "Printed in the left signature block of both PDFs, e.g. “Muhammad Dhzuhri Agistian, S.Pd.”" },
@@ -31,12 +33,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   await requireAdmin();
   const sp = await searchParams;
   const db = getDb();
-  const [s, days] = await Promise.all([getSettings(db), listDays(db)]);
+  const [s, days, admins] = await Promise.all([getSettings(db), listDays(db), listAdmins(db)]);
   const fileInput = "text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary-tint file:px-3 file:py-2 file:font-semibold file:text-primary";
 
   return (
     <>
-      <PageHeader title="Settings" subtitle="Exam dates, the schedule, the printed reports and the admin password." />
+      <PageHeader title="Settings" subtitle="Exam dates, the schedule, the printed reports, the admins and the admin password." />
       {/* A message belongs to the section whose form was submitted, so it is shown there. */}
       {sp.at && <ScrollTo id={sp.at} />}
 
@@ -108,6 +110,35 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
           </Card>
         </form>
+      </section>
+
+      <section id="admins" className="mb-8 scroll-mt-4">
+        <h2 className="mb-3 text-lg font-bold">Admins (Synapse sign-in)</h2>
+        {sp.at === "admins" && <Flash msg={sp.msg} err={sp.err} />}
+        <Card>
+          <p className="mb-3 text-sm text-muted">Only these school emails become admin when they use “Sign in with Synapse”. The admin password below keeps working.</p>
+          <ul className="mb-4 max-w-xl divide-y divide-line">
+            {admins.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-2 py-2 text-sm font-medium">
+                <span className="min-w-0 break-all">{a.email}</span>
+                <form action={removeAdminAction}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <ConfirmButton size="sm" variant="ghost" className="text-accent" message={`Remove ${a.email} from the admins?`}>
+                    Remove
+                  </ConfirmButton>
+                </form>
+              </li>
+            ))}
+            {admins.length === 0 && <li className="py-2 text-sm text-muted">No admins listed yet.</li>}
+          </ul>
+          <form action={addAdminAction} className="flex max-w-xl flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <Label htmlFor="email">School email</Label>
+              <Input id="email" name="email" type="email" placeholder="name@pribadidepok.sch.id" autoComplete="off" required />
+            </div>
+            <Button variant="primary">Add admin</Button>
+          </form>
+        </Card>
       </section>
 
       <section id="password" className="scroll-mt-4">

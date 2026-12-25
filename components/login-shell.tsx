@@ -28,13 +28,7 @@ export async function LoginShell({ title, subtitle, children, audience = "studen
         {/* Above the text on a laptop screen; level with it, on the right, where the banner is wide enough. */}
         <ExamSheetArt className="pointer-events-none absolute top-12 right-8 hidden w-44 rotate-3 lg:block xl:top-14 xl:right-10 xl:w-48 2xl:top-[calc(50%+1.5rem)] 2xl:right-14 2xl:w-64 2xl:-translate-y-1/2" />
 
-        <div className="flex items-center gap-3">
-          <Image src="/logo-pribadi.png" alt="Pribadi logo" width={52} height={52} priority className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
-          <div className="leading-none">
-            <p className="text-xs font-bold tracking-wide">{s.wordmark_small}</p>
-            <p className="mt-0.5 text-2xl font-extrabold tracking-tight">{s.wordmark_big}</p>
-          </div>
-        </div>
+        <Image src="/logo-pribadi-white.png" alt="SD-SMP-SMA Pribadi" width={138} height={56} priority className="h-14 w-auto self-start" />
 
         <div className="mt-6 lg:my-auto lg:max-w-[30rem] lg:pt-6">
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25">

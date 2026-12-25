@@ -10,8 +10,9 @@ import { changeAdminPassword } from "@/lib/auth/admin-password";
 import { isoDate, shiftAll } from "@/lib/domain/dates";
 import { validateUpload } from "@/lib/domain/upload";
 import { SETTING_KEYS, type Settings } from "@/lib/settings-defaults";
+import { addAdminEmail, removeAdmin } from "@/lib/db/repos/access";
 import { logAudit } from "@/lib/audit";
-import { backWith, str } from "@/lib/admin/flash";
+import { backWith, num, str } from "@/lib/admin/flash";
 
 export async function saveSettingsAction(fd: FormData) {
   await requireAdmin();
@@ -69,4 +70,22 @@ export async function changePasswordAction(fd: FormData) {
   if (!res.ok) backWith("/admin/settings?at=password", "err", res.message);
   await logAudit({ actorRole: "admin", actorId: null, action: "admin.password_change", entity: "settings", entityId: null });
   backWith("/admin/settings?at=password", "msg", "Password changed. Use the new one next time you sign in.");
+}
+
+export async function addAdminAction(fd: FormData) {
+  await requireAdmin();
+  const res = await addAdminEmail(getDb(), str(fd, "email"), process.env.STUDENT_EMAIL_DOMAIN || "pribadidepok.sch.id");
+  if (!res.ok) backWith("/admin/settings?at=admins", "err", res.message);
+  await logAudit({ actorRole: "admin", actorId: null, action: "admin.add", entity: "admin_user", entityId: null });
+  revalidatePath("/admin/settings");
+  backWith("/admin/settings?at=admins", "msg", "Admin added");
+}
+
+export async function removeAdminAction(fd: FormData) {
+  await requireAdmin();
+  const id = num(fd, "id");
+  await removeAdmin(getDb(), id);
+  await logAudit({ actorRole: "admin", actorId: null, action: "admin.remove", entity: "admin_user", entityId: id });
+  revalidatePath("/admin/settings");
+  backWith("/admin/settings?at=admins", "msg", "Admin removed");
 }

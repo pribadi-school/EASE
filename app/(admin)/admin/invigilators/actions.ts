@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { deleteSupervisor, saveSupervisor } from "@/lib/db/repos/supervisors";
+import { saveSupervisorEmails } from "@/lib/db/repos/access";
 import { logAudit } from "@/lib/audit";
 import { backWith, num, str } from "@/lib/admin/flash";
 
@@ -34,4 +35,18 @@ export async function deleteSupervisorAction(fd: FormData) {
     res.keptReports ? `${res.keptReports} exam report${res.keptReports === 1 ? "" : "s"} kept as records` : null,
   ].filter(Boolean);
   backWith("/admin/invigilators", "msg", `Invigilator deleted${parts.length ? `: ${parts.join("; ")}` : ""}.`);
+}
+
+/** The school emails that may sign in through Synapse (boxes are named email_<id>). */
+export async function saveEmailsAction(fd: FormData) {
+  await requireAdmin();
+  const rows = [...fd.entries()]
+    .filter(([k]) => k.startsWith("email_"))
+    .map(([k, v]) => ({ id: Number(k.slice(6)), email: String(v) }))
+    .filter((r) => Number.isInteger(r.id));
+  const res = await saveSupervisorEmails(getDb(), rows, process.env.STUDENT_EMAIL_DOMAIN || "pribadidepok.sch.id");
+  if (!res.ok) backWith("/admin/invigilators?emails=1", "err", `${res.message} Nothing was saved.`);
+  await logAudit({ actorRole: "admin", actorId: null, action: "supervisor.emails", entity: "supervisor", entityId: null });
+  revalidatePath("/admin/invigilators");
+  backWith("/admin/invigilators?emails=1", "msg", "School emails saved");
 }

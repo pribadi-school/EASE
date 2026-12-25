@@ -2,11 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { Button, Input, Label, Notice, Select, cn } from "@/components/ui";
-import { loginAdmin, loginSupervisor, type LoginState } from "./actions";
+import { loginAdmin, loginSupervisor, loginSynapse, type LoginState } from "./actions";
 
 type Tab = "supervisor" | "admin";
 
-export function LoginForm(props: { supervisors: { id: number; name: string }[]; initialTab: Tab }) {
+export function LoginForm(props: { supervisors: { id: number; name: string }[]; initialTab: Tab; synapse: boolean; error?: string }) {
   const [tab, setTab] = useState<Tab>(props.initialTab);
   const [supState, supAction, supPending] = useActionState<LoginState, FormData>(loginSupervisor, {});
   const [admState, admAction, admPending] = useActionState<LoginState, FormData>(loginAdmin, {});
@@ -31,6 +31,24 @@ export function LoginForm(props: { supervisors: { id: number; name: string }[]; 
           </button>
         ))}
       </div>
+
+      {props.error && (
+        <div className="mb-4">
+          <Notice tone="red">{props.error}</Notice>
+        </div>
+      )}
+
+      {props.synapse && (
+        <form action={loginSynapse} className="mb-5">
+          <input type="hidden" name="as" value={tab} />
+          <Button variant="primary" size="lg" className="w-full">
+            Sign in with Synapse
+          </Button>
+          <p className="mt-4 flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+            {tab === "admin" ? "or use the admin password" : "or choose your name"}
+          </p>
+        </form>
+      )}
 
       {tab === "supervisor" && (
         <form action={supAction} className="space-y-4">

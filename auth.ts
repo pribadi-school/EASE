@@ -1,7 +1,8 @@
-import NextAuth from "next-auth";
+import NextAuth, { type Profile } from "next-auth";
 import { buildProviders, type AppUser } from "@/lib/auth/providers";
 import { isAllowedStudentEmail } from "@/lib/auth/student-email";
 import { STAFF_LOGIN, STUDENT_LOGIN } from "@/lib/auth/paths";
+import { SYNAPSE_AS_COOKIE } from "@/lib/auth/synapse";
 
 declare module "next-auth" {
   interface Session {
@@ -22,6 +23,15 @@ async function repos() {
   return { db: getDb(), ...students };
 }
 
+/** The EASE user behind a Synapse profile, with the button they pressed; null to refuse. */
+async function synapseUser(profile: Profile | undefined) {
+  const [{ getDb }, { findSynapseUser }, { cookies }] = await Promise.all([import("@/lib/db/client"), import("@/lib/db/repos/access"), import("next/headers")]);
+  const intent = (await cookies()).get(SYNAPSE_AS_COOKIE)?.value === "admin" ? "admin" : "supervisor";
+  // An address Synapse hasn't verified could be anybody's.
+  const email = profile?.email_verified === true ? (profile.email ?? "") : "";
+  return { intent, user: await findSynapseUser(getDb(), email, intent, profile?.name ?? "") };
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: buildProviders(process.env),
   session: { strategy: "jwt", maxAge: 60 * 60 * 14 },
@@ -30,6 +40,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   callbacks: {
     async signIn({ account, profile }) {
+      if (account?.provider === "synapse") {
+        const { intent, user } = await synapseUser(profile);
+        if (user) return true;
+        return `${STAFF_LOGIN}?error=${intent === "admin" ? "NotAdmin&as=admin" : "NotRegistered"}`;
+      }
       if (account?.provider !== "google") return true;
       const email = profile?.email ?? "";
       if (!profile?.email_verified) return `${STUDENT_LOGIN}?error=StudentNotAllowed`;
@@ -38,7 +53,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return ok ? true : `${STUDENT_LOGIN}?error=StudentNotAllowed`;
     },
     async jwt({ token, user, account, profile }) {
-      if (account?.provider === "google" && profile?.email) {
+      if (account?.provider === "synapse") {
+        const { user } = await synapseUser(profile);
+        token.app = user ?? undefined;
+      } else if (account?.provider === "google" && profile?.email) {
         const { db, findStudentByEmail } = await repos();
         const s = await findStudentByEmail(db, profile.email);
         if (s) token.app = { id: `stu-${s.id}`, role: "student", studentId: s.id, nis: s.nis, name: s.name };
