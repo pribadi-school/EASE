@@ -11,7 +11,7 @@ export function homeFor(role: AppUser["role"]): string {
 export async function currentUser(): Promise<AppUser | null> {
   const s = await auth();
   const u = s?.app ?? null;
-  if (u && u.role !== "student" && u.synapseEmail) {
+  if (u && u.role !== "student") {
     const [{ getDb }, { stillAllowed }] = await Promise.all([import("@/lib/db/client"), import("@/lib/db/repos/access")]);
     if (!(await stillAllowed(getDb(), u))) return null;
   }

@@ -34,20 +34,6 @@ export function buildProviders(env: Env): (Provider & { id: string })[] {
         return ok ? ({ id: "admin", role: "admin", name: "Exam Officer" } satisfies AppUser) : null;
       },
     })),
-    // Supervisors only pick their name (no password), to keep exam day quick.
-    // Every save and submit is logged with the device that made it.
-    withId("supervisor", Credentials({
-      id: "supervisor",
-      name: "Invigilator",
-      credentials: { supervisorId: { type: "text" } },
-      async authorize(c) {
-        const supervisorId = Number(c?.supervisorId);
-        if (!Number.isInteger(supervisorId) || supervisorId <= 0) return null;
-        const { findActiveSupervisor } = await import("@/lib/db/repos/supervisors");
-        const sup = await findActiveSupervisor(await db(), supervisorId);
-        return sup ? ({ id: `sup-${sup.id}`, role: "supervisor", supervisorId: sup.id, name: sup.name } satisfies AppUser) : null;
-      },
-    })),
   ];
 
   if (synapseOn(env)) list.push(synapseProvider(env));

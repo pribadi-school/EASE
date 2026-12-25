@@ -1,14 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Input, Label, Notice, Select, cn } from "@/components/ui";
-import { loginAdmin, loginSupervisor, loginSynapse, type LoginState } from "./actions";
+import { Button, Input, Label, Notice, cn } from "@/components/ui";
+import { loginAdmin, loginSynapse, type LoginState } from "./actions";
 
 type Tab = "supervisor" | "admin";
 
-export function LoginForm(props: { supervisors: { id: number; name: string }[]; initialTab: Tab; synapse: boolean; error?: string }) {
+export function LoginForm(props: { initialTab: Tab; synapse: boolean; error?: string }) {
   const [tab, setTab] = useState<Tab>(props.initialTab);
-  const [supState, supAction, supPending] = useActionState<LoginState, FormData>(loginSupervisor, {});
   const [admState, admAction, admPending] = useActionState<LoginState, FormData>(loginAdmin, {});
 
   const tabs: { id: Tab; label: string }[] = [
@@ -44,33 +43,13 @@ export function LoginForm(props: { supervisors: { id: number; name: string }[]; 
           <Button variant="primary" size="lg" className="w-full">
             Sign in with Synapse
           </Button>
-          <p className="mt-4 flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-            {tab === "admin" ? "or use the admin password" : "or choose your name"}
-          </p>
+          {tab === "admin" && (
+            <p className="mt-4 flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">or use the admin password</p>
+          )}
         </form>
       )}
 
-      {tab === "supervisor" && (
-        <form action={supAction} className="space-y-4">
-          <div>
-            <Label htmlFor="supervisorId">Your name</Label>
-            <Select id="supervisorId" name="supervisorId" defaultValue="" required>
-              <option value="" disabled>
-                Choose your name
-              </option>
-              {props.supervisors.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          {supState.error && <Notice tone="red">{supState.error}</Notice>}
-          <Button variant="primary" size="lg" className="w-full" disabled={supPending}>
-            {supPending ? "Signing in…" : "Continue"}
-          </Button>
-        </form>
-      )}
+      {tab === "supervisor" && !props.synapse && <Notice tone="red">Synapse sign-in isn&apos;t set up on the server yet. Please tell the exam officer.</Notice>}
 
       {tab === "admin" && (
         <form action={admAction} className="space-y-4">

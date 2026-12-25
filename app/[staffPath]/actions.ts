@@ -20,13 +20,6 @@ export async function loginAdmin(_: LoginState, fd: FormData): Promise<LoginStat
   return attempt("admin", { password: String(fd.get("password") ?? "") }, "/admin", "That password isn't right. Try again.");
 }
 
-/** Supervisors sign in with their name only. */
-export async function loginSupervisor(_: LoginState, fd: FormData): Promise<LoginState> {
-  const supervisorId = String(fd.get("supervisorId") ?? "");
-  if (!supervisorId) return { error: "Choose your name first." };
-  return attempt("supervisor", { supervisorId }, "/invigilator", "Couldn't sign you in. Choose your name again.");
-}
-
 export async function loginSynapse(fd: FormData): Promise<void> {
   await startSynapse(fd.get("as") === "admin" ? "admin" : "supervisor");
 }

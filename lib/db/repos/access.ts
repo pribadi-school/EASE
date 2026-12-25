@@ -92,7 +92,9 @@ export async function findSynapseUser(db: Db, rawEmail: string, intent: SynapseI
 
 /** Re-checked on every page, so removing someone from a list ends their session. */
 export async function stillAllowed(db: Db, user: AppUser): Promise<boolean> {
-  if (user.role === "student" || !user.synapseEmail) return true;
-  if (user.role === "admin") return isAdminEmail(db, user.synapseEmail);
+  if (user.role === "student") return true;
+  // The admin password has no email. Invigilators only come in through Synapse.
+  if (user.role === "admin") return !user.synapseEmail || isAdminEmail(db, user.synapseEmail);
+  if (!user.synapseEmail) return false;
   return (await supervisorByEmail(db, user.synapseEmail))?.id === user.supervisorId;
 }

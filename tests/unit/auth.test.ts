@@ -56,7 +56,10 @@ describe("buildProviders", () => {
     expect(ids({ AUTH_GOOGLE_ENABLED: "true", AUTH_GOOGLE_ID: "x", AUTH_GOOGLE_SECRET: "y" })).toContain("google");
     expect(ids({ AUTH_GOOGLE_ENABLED: "false" })).not.toContain("google");
   });
-  test("admin and supervisor logins are always there", () => {
-    expect(ids({})).toEqual(expect.arrayContaining(["admin", "supervisor"]));
+  test("the admin password is always there", () => {
+    expect(ids({})).toContain("admin");
+  });
+  test("nobody can sign in as an invigilator by picking a name", () => {
+    expect(ids({})).not.toContain("supervisor");
   });
 });

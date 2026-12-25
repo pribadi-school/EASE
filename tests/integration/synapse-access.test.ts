@@ -52,6 +52,14 @@ describe("linking invigilators to school emails", () => {
   });
 });
 
+describe("old name-picker sessions", () => {
+  test("an invigilator session without a Synapse email no longer works; the admin password session does", async () => {
+    const id = await add("A");
+    expect(await stillAllowed(testDb(), { id: `sup-${id}`, role: "supervisor", supervisorId: id, name: "A" })).toBe(false);
+    expect(await stillAllowed(testDb(), { id: "admin", role: "admin", name: "Exam Officer" })).toBe(true);
+  });
+});
+
 describe("admin list", () => {
   test("nobody is admin until added", async () => {
     expect(await findSynapseUser(testDb(), "boss@school.test", "admin", "Boss")).toBeNull();
