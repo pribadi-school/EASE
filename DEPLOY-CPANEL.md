@@ -105,7 +105,15 @@ On the PC: commit and push to GitHub (only from the `github-main` branch). Then 
 bash ~/repositories/EASE/scripts/cpanel-deploy.sh
 ```
 
-New database changes are applied automatically; data is kept.
+New database changes are applied automatically; data is kept. The new build replaces the live one only when it is complete: if the build dies, the old version keeps running.
+
+**If the server can't build** (the shared host runs out of processes or memory: `failed to initiate panic`, `newosproc`, `Killed`), publish from a developer machine that has SSH access to the server. It builds there, uploads the result and runs the same deploy script:
+
+```bash
+bash scripts/publish.sh
+```
+
+It needs `main` committed and pushed, `npm ci` done, and an SSH host named `pribadi` (or set `EASE_SSH`). The previous build stays in `.next-old`; to go back to it: `cd ~/repositories/EASE && rm -rf .next && mv .next-old .next && touch tmp/restart.txt && pkill -f "lsnode:$PWD/"` (database changes stay).
 
 When the site can't answer yet, visitors see one of three screens (all from `public/maintenance.html`), each of which goes on to the site by itself:
 

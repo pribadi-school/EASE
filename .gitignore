@@ -58,4 +58,6 @@ next-env.d.ts
 
 # production build used for speed checks
 /.next-prod/
+/.next-new/
+/.next-old/
 /.next-dev/

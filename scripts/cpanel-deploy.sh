@@ -5,6 +5,10 @@
 #
 # It fetches the latest code from GitHub, installs packages, updates the
 # database tables, builds the site and restarts it. Safe to run again.
+# The new build is made in .next-new and replaces the live one (.next) only when
+# it is complete, so a build that dies leaves the old site running.
+# scripts/publish.sh builds on a developer machine instead and passes the result
+# in EASE_PREBUILT (for when the shared host has no room to build).
 # Everything is inside main(), so a `git pull` that changes this file can't
 # break the run that is in progress.
 
@@ -31,6 +35,31 @@ install_503_page() {
     fi
     echo "• 503 page set up in $docroot"
   done <<<"$found"
+}
+
+build_here() {
+  echo "• Building the site (several minutes)…"
+  rm -rf .next-new
+  mkdir -p .next-new
+  if [ -d .next/cache ]; then mv .next/cache .next-new/cache; fi
+  # The compiler (SWC) otherwise starts a thread per CPU core of the server, which
+  # shared hosting refuses ("Resource temporarily unavailable" / SIGABRT).
+  local threads="${EASE_BUILD_THREADS:-2}"
+  RAYON_NUM_THREADS="$threads" TOKIO_WORKER_THREADS="$threads" UV_THREADPOOL_SIZE="$threads" \
+  EASE_FAST_BUILD=1 NEXT_TELEMETRY_DISABLED=1 NEXT_DIST_DIR=.next-new NODE_OPTIONS="--max-old-space-size=${EASE_BUILD_MEMORY_MB:-1536}" npm run build
+}
+
+# Runs if the deploy stops early. Once packages and tables are fine, the old build
+# (still in .next, untouched) can serve again; before that the page stays on.
+on_stop() {
+  if [ "$EASE_PACKAGES_OK" = 1 ] && [ -f .next/BUILD_ID ]; then
+    rm -f tmp/maintenance.on
+    echo "✗ The deploy stopped. The old version of the site is still running."
+    echo "  If the build ran out of room, publish from the developer machine: bash scripts/publish.sh"
+  else
+    echo "✗ The deploy stopped, so the site still shows the maintenance page."
+    echo "  Fix the problem and run this script again (or switch the page off: rm $PWD/tmp/maintenance.on)."
+  fi
 }
 
 main() {
@@ -66,12 +95,28 @@ main() {
   echo "• Getting the latest code from GitHub…"
   git pull --ff-only
 
-  # From here until the build is done the site shows the maintenance page (server.js
-  # checks for this file), so visitors don't see errors while files are replaced.
-  # If a step fails, the page stays on: the old copy of the site may be half replaced.
+  if [ -n "${EASE_EXPECT_COMMIT:-}" ] && [ "$(git rev-parse HEAD)" != "$EASE_EXPECT_COMMIT" ]; then
+    echo "✗ The server has different code from the build. Push to GitHub and publish again. Nothing changed."
+    exit 1
+  fi
+  # Unpack an uploaded build before touching the site, so a damaged upload changes nothing.
+  local prebuilt="${EASE_PREBUILT:-}"
+  if [ -n "$prebuilt" ]; then
+    rm -rf .next-new
+    if ! tar xzf "$prebuilt" || [ ! -f .next-new/BUILD_ID ]; then
+      echo "✗ The uploaded build is damaged or incomplete. Nothing changed."
+      exit 1
+    fi
+  fi
+
+  # From here until the new build is in place the site shows the maintenance page
+  # (server.js checks for this file), so visitors don't see errors while packages
+  # and tables change.
   mkdir -p tmp
   touch tmp/maintenance.on
-  trap 'echo "✗ The deploy stopped, so the site still shows the maintenance page."; echo "  Fix the problem and run this script again (or switch the page off: rm $app_dir/tmp/maintenance.on)."' ERR
+  # Not local: the trap runs after main() has returned.
+  EASE_PACKAGES_OK=0
+  trap 'on_stop' EXIT
   echo "• Maintenance page is on while the site updates."
 
   echo "• Installing packages (a few minutes the first time)…"
@@ -81,19 +126,23 @@ main() {
   echo "• Updating the database tables…"
   # Plain node, not `npm run db:migrate`: the shared host has no room for tsx's extra processes.
   node scripts/migrate.mjs
+  EASE_PACKAGES_OK=1
 
-  echo "• Building the site (several minutes)…"
-  # The compiler (SWC) otherwise starts a thread per CPU core of the server, which
-  # shared hosting refuses ("Resource temporarily unavailable" / SIGABRT).
-  local threads="${EASE_BUILD_THREADS:-2}"
-  RAYON_NUM_THREADS="$threads" TOKIO_WORKER_THREADS="$threads" UV_THREADPOOL_SIZE="$threads" \
-  EASE_FAST_BUILD=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=${EASE_BUILD_MEMORY_MB:-1536}" npm run build
-
+  if [ -n "$prebuilt" ]; then
+    echo "• Using the build made on the developer machine."
+  else
+    build_here
+  fi
+  [ -f .next-new/BUILD_ID ] || { echo "✗ The build is incomplete."; exit 1; }
+  # The swap: two renames, so the live folder is never half written.
+  rm -rf .next-old
+  if [ -d .next ]; then mv .next .next-old; fi
+  mv .next-new .next
   # Optional extra: if it fails, the site still deploys.
   install_503_page "$app_dir" || echo "! Couldn't set up the web server's 503 page (the site still works)."
 
   echo "• Restarting…"
-  trap - ERR
+  trap - EXIT
   rm -f tmp/maintenance.on
   touch tmp/restart.txt
   if command -v cloudlinux-selector >/dev/null 2>&1; then
