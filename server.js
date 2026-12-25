@@ -77,6 +77,10 @@ try {
   app
     .prepare()
     .then(() => {
+      // After a server action redirects (sign-in, save), Next.js requests the next
+      // page from itself. Its guess, localhost, has nothing listening under
+      // Passenger, so give it the site's address (.env.local is loaded by now).
+      if (process.env.AUTH_URL) process.env.__NEXT_PRIVATE_ORIGIN = process.env.AUTH_URL.replace(/\/+$/, "");
       handle = app.getRequestHandler();
       console.log("EASE is running.");
     })

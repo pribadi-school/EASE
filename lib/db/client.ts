@@ -5,14 +5,15 @@ import * as schema from "./schema";
 export type Db = MySql2Database<typeof schema>;
 
 /**
- * Shared hosting caps concurrent connections, so every server instance
- * keeps a single pooled connection and closes it after 10 s idle.
+ * Shared hosting caps concurrent connections (60 for this database user), so
+ * every server instance keeps at most five and closes them after 10 s idle.
+ * More than one, so a slow query doesn't make everyone else wait.
  * (mysql2 only runs idle cleanup when maxIdle < connectionLimit.)
  */
 export function createDb(url: string): Db {
   const pool = mysql.createPool({
     uri: url,
-    connectionLimit: 1,
+    connectionLimit: 5,
     maxIdle: 0,
     idleTimeout: 10_000,
     timezone: "Z",

@@ -121,6 +121,16 @@ When the site can't answer yet, visitors see one of three screens (all from `pub
 - **"Hi there! EASE is getting a quick update"** (buddy with gears): the deploy script is updating packages and building. The site comes back when the script prints `✓ EASE is deployed`.
 - **"Sorry, EASE can't open right now · Error 503"** (worried buddy): a real error. Either the app can't start (see `stderr.log`), or the web server itself answered 503: the script copies this page next to the site's `.htaccess` (as `ease-maintenance.html`, with an `ErrorDocument 503` line) for that.
 
+## Keeping the site awake
+
+The host shuts the app down after 5 minutes without visitors, and the next visitor waits while it starts (usually a few seconds, sometimes much longer). A cron job on the server visits the sign-in page every 4 minutes, Monday to Saturday, 06:00–18:00 (server time, WIB):
+
+```cron
+*/4 6-17 * * 1-6 curl -s -o /dev/null -m 60 https://ease.pribadidepok.sch.id/invigilatorEASE
+```
+
+See it with `crontab -l`; edit with `crontab -e` (the account has other jobs: keep them). The catch: the app holds its memory and processes on the shared host all through those hours, so remove this line first if other sites on the account run short.
+
 ## Troubleshooting
 
 | What you see | What to do |

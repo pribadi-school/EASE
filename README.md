@@ -63,7 +63,7 @@ The real student list lives in `data/seed/source/` on the exam officer's machine
 4. Character set: tables are created as `utf8mb4_unicode_ci` even if the database default is latin1.
 5. Signatures, uploaded evidence and the logo are stored inside MySQL (`files` table, ≤ 4 MB each). Ask for `max_allowed_packet` of at least 16 MB.
 
-Shared hosting limits simultaneous connections, so each app instance keeps a single pooled connection that closes after 10 s idle. Every connection uses UTC (`SET time_zone = '+00:00'`); the app shows times in WIB.
+Shared hosting limits simultaneous connections, so each app instance keeps at most five pooled connections that close after 10 s idle. Every connection uses UTC (`SET time_zone = '+00:00'`); the app shows times in WIB.
 
 ## 4. Student sign-in with Google (domain restricted)
 
