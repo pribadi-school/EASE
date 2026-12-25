@@ -79,7 +79,8 @@ main() {
   npm install --include=dev --no-audit --no-fund
 
   echo "• Updating the database tables…"
-  npm run db:migrate
+  # Plain node, not `npm run db:migrate`: the shared host has no room for tsx's extra processes.
+  node scripts/migrate.mjs
 
   echo "• Building the site (several minutes)…"
   # The compiler (SWC) otherwise starts a thread per CPU core of the server, which
